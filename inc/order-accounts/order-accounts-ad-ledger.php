@@ -79,6 +79,25 @@ function wfa_oa_get_ad_ledger_summary() {
 	);
 }
 
+function wfa_oa_get_ad_owner_summary_row( $owner_label ) {
+	global $wpdb;
+	$table = wfa_oa_ad_ledger_table();
+
+	return $wpdb->get_row(
+		$wpdb->prepare(
+			"SELECT t1.owner_label,
+				SUM(CASE WHEN t1.entry_type = 'deposit' THEN t1.amount ELSE 0 END) AS total_deposit,
+				SUM(CASE WHEN t1.entry_type = 'spend' THEN t1.amount ELSE 0 END) AS total_spend,
+				(SELECT t2.mobile FROM {$table} t2 WHERE t2.owner_label = t1.owner_label AND t2.mobile != '' ORDER BY t2.id DESC LIMIT 1) AS mobile,
+				(SELECT t3.ads_post_link FROM {$table} t3 WHERE t3.owner_label = t1.owner_label AND t3.ads_post_link != '' ORDER BY t3.id DESC LIMIT 1) AS ads_post_link
+			FROM {$table} t1
+			WHERE t1.owner_label = %s
+			GROUP BY t1.owner_label",
+			$owner_label
+		)
+	);
+}
+
 function wfa_oa_get_ad_ledger_entry( $entry_id ) {
 	global $wpdb;
 	$table = wfa_oa_ad_ledger_table();
@@ -118,7 +137,7 @@ function wfa_oa_render_ad_ledger_section( $open = false ) {
 	echo '<button type="button" class="btn btn-primary" id="oa-new-ad-entry" style="margin-bottom:16px;">+ নতুন Deposit/Spend এন্ট্রি</button>';
 
 	if ( $summary ) {
-		echo '<div class="oa-table-wrap"><table class="oa-table" style="min-width:0;"><thead><tr><th>নাম</th><th>মোবাইল</th><th>Ads URL</th><th>Deposit</th><th>খরচ</th><th>বাকি</th><th>অ্যাকশন</th></tr></thead><tbody>';
+		echo '<div class="oa-table-wrap"><table class="oa-table" style="min-width:0;"><thead><tr><th>নাম</th><th>মোবাইল</th><th>Ads URL</th><th>Deposit</th><th>খরচ</th><th>অবশিষ্ট / বকেয়া</th><th>অ্যাকশন</th></tr></thead><tbody>';
 		foreach ( $summary as $row ) {
 			$balance = round( (float) $row->total_deposit - (float) $row->total_spend, 2 );
 			$owner   = $row->owner_label ? $row->owner_label : '';
@@ -129,15 +148,15 @@ function wfa_oa_render_ad_ledger_section( $open = false ) {
 			echo '<td>' . wfa_oa_format_money( $row->total_deposit ) . '</td>';
 			echo '<td>' . wfa_oa_format_money( $row->total_spend ) . '</td>';
 			if ( $balance < 0 ) {
-				echo '<td class="oa-profit-neg">' . wfa_oa_format_money( abs( $balance ) ) . ' বকেয়া</td>';
+				echo '<td class="oa-profit-neg">বকেয়া ' . wfa_oa_format_money( abs( $balance ) ) . '</td>';
 			} else {
-				echo '<td class="oa-profit-pos">' . wfa_oa_format_money( $balance ) . '</td>';
+				echo '<td class="oa-profit-pos">অবশিষ্ট ' . wfa_oa_format_money( $balance ) . '</td>';
 			}
 			echo '<td style="white-space:normal;">';
 			if ( $balance < 0 ) {
 				echo '<button type="button" class="btn btn-ghost oa-settle-due" data-owner="' . esc_attr( $owner ) . '" data-due="' . esc_attr( abs( $balance ) ) . '">পরিশোধ</button> ';
 			}
-			echo '<button type="button" class="btn btn-ghost oa-view-owner-history" data-owner="' . esc_attr( $owner ) . '">History</button>';
+			echo '<button type="button" class="btn btn-ghost oa-view-owner-history" data-owner="' . esc_attr( $owner ) . '">View</button>';
 			echo '</td>';
 			echo '</tr>';
 		}
@@ -150,18 +169,41 @@ function wfa_oa_render_ad_ledger_section( $open = false ) {
 }
 
 /**
- * Full entry-by-entry history for one owner/client — reached via the
- * "History" button in the consolidated summary row, so the day-by-day
- * detail is still available without cluttering the main table.
+ * Full management view for one owner/client — reached via the "View"
+ * button in the consolidated summary row. Shows the running totals,
+ * an add-entry form pre-filled with this owner's name/mobile/ads link
+ * (so a new Deposit or Spend can be logged for them without retyping
+ * anything), and the day-by-day entry history below.
  */
 function wfa_oa_render_ad_owner_history( $owner_label ) {
 	global $wpdb;
 	$table   = wfa_oa_ad_ledger_table();
+	$row     = wfa_oa_get_ad_owner_summary_row( $owner_label );
 	$entries = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE owner_label = %s ORDER BY entry_date DESC, id DESC", $owner_label ) );
 
 	echo '<div class="oa-drawer-inner">';
-	echo '<div class="oa-drawer-head"><h2>' . esc_html( $owner_label ) . ' — Ad খরচের হিস্ট্রি</h2></div>';
-	echo '<div class="oa-drawer-section">';
+	echo '<div class="oa-drawer-head"><h2>' . esc_html( $owner_label ) . '</h2></div>';
+
+	if ( $row ) {
+		$balance = round( (float) $row->total_deposit - (float) $row->total_spend, 2 );
+		echo '<div class="oa-profit-box" style="grid-template-columns:repeat(3,1fr);">';
+		echo '<div><span>মোট Deposit</span><b>' . wfa_oa_format_money( $row->total_deposit ) . '</b></div>';
+		echo '<div><span>মোট খরচ</span><b>' . wfa_oa_format_money( $row->total_spend ) . '</b></div>';
+		if ( $balance < 0 ) {
+			echo '<div><span>বকেয়া</span><b style="color:#ff5c5c;">' . wfa_oa_format_money( abs( $balance ) ) . '</b></div>';
+		} else {
+			echo '<div><span>অবশিষ্ট</span><b style="color:#2ecf85;">' . wfa_oa_format_money( $balance ) . '</b></div>';
+		}
+		echo '</div>';
+	}
+
+	echo '<div class="oa-drawer-section"><h3>নতুন এন্ট্রি (Deposit/Spend) — এই ক্লায়েন্টের জন্য</h3>';
+	$prefill              = $row ? $row : (object) array( 'mobile' => '', 'ads_post_link' => '' );
+	$prefill->owner_label = $owner_label;
+	wfa_oa_render_ad_entry_fields( $prefill, true );
+	echo '</div>';
+
+	echo '<div class="oa-drawer-section"><h3>পুরনো এন্ট্রি — তারিখভিত্তিক</h3>';
 
 	if ( ! $entries ) {
 		echo '<p class="oa-hint">কোনো এন্ট্রি পাওয়া যায়নি।</p>';
@@ -188,25 +230,35 @@ function wfa_oa_render_ad_owner_history( $owner_label ) {
 	echo '</div></div>';
 }
 
-function wfa_oa_render_ad_entry_form( $prefill = null ) {
+/**
+ * The Deposit/Spend field set, shared by the standalone "+ নতুন
+ * Deposit/Spend এন্ট্রি" form and the embedded form inside a specific
+ * owner's View drawer (there, pre-filled and read-only on the name so
+ * every entry logged from that drawer lands on the right client).
+ */
+function wfa_oa_render_ad_entry_fields( $prefill = null, $lock_owner = false ) {
 	$owners = wfa_oa_ad_owner_suggestions();
 	$owner  = $prefill ? $prefill->owner_label : '';
 	$mobile = $prefill ? $prefill->mobile : '';
 	$link   = $prefill ? $prefill->ads_post_link : '';
 
-	echo '<div class="oa-drawer-inner">';
-	echo '<div class="oa-drawer-head"><h2>নতুন Ad Deposit/Spend এন্ট্রি</h2></div>';
-	echo '<div class="oa-drawer-section">';
 	echo '<form class="oa-inline-form" id="oa-ad-entry-form">';
 	echo '<div class="oa-grid2">';
-	echo '<div><label>কার জন্য (Customer নাম বা &ldquo;নিজের জন্য&rdquo;)</label><input type="text" name="owner_label" list="oa-owner-suggestions" value="' . esc_attr( $owner ) . '" required></div>';
+	if ( $lock_owner ) {
+		echo '<div><label>কার জন্য</label><input type="text" value="' . esc_attr( $owner ) . '" disabled>';
+		echo '<input type="hidden" name="owner_label" value="' . esc_attr( $owner ) . '"></div>';
+	} else {
+		echo '<div><label>কার জন্য (Customer নাম বা &ldquo;নিজের জন্য&rdquo;)</label><input type="text" name="owner_label" list="oa-owner-suggestions" value="' . esc_attr( $owner ) . '" required></div>';
+	}
 	echo '<div><label>মোবাইল নং (ঐচ্ছিক)</label><input type="text" name="mobile" value="' . esc_attr( $mobile ) . '"></div>';
 	echo '</div>';
-	echo '<datalist id="oa-owner-suggestions">';
-	foreach ( $owners as $o ) {
-		echo '<option value="' . esc_attr( $o ) . '">';
+	if ( ! $lock_owner ) {
+		echo '<datalist id="oa-owner-suggestions">';
+		foreach ( $owners as $o ) {
+			echo '<option value="' . esc_attr( $o ) . '">';
+		}
+		echo '</datalist>';
 	}
-	echo '</datalist>';
 	echo '<div><label>Ads Post Link (ঐচ্ছিক)</label><input type="url" name="ads_post_link" value="' . esc_attr( $link ) . '" placeholder="https://facebook.com/..."></div>';
 	echo '<div class="oa-grid2">';
 	echo '<div><label>ধরন</label><select name="entry_type"><option value="deposit">Deposit (জমা)</option><option value="spend">Spend (খরচ)</option></select></div>';
@@ -216,6 +268,13 @@ function wfa_oa_render_ad_entry_form( $prefill = null ) {
 	echo '<div><label>নোট (ঐচ্ছিক)</label><input type="text" name="note" placeholder="যেমন: Facebook Ads, ২৫ নভেম্বর ক্যাম্পেইন"></div>';
 	echo '<button type="submit" class="btn btn-primary">এন্ট্রি যোগ করুন</button>';
 	echo '</form>';
+}
+
+function wfa_oa_render_ad_entry_form( $prefill = null ) {
+	echo '<div class="oa-drawer-inner">';
+	echo '<div class="oa-drawer-head"><h2>নতুন Ad Deposit/Spend এন্ট্রি</h2></div>';
+	echo '<div class="oa-drawer-section">';
+	wfa_oa_render_ad_entry_fields( $prefill );
 	echo '</div></div>';
 }
 
