@@ -27,18 +27,25 @@ function wfa_oa_ajax_get_dashboard() {
 	wfa_oa_ajax_guard();
 
 	$args = array(
-		'search' => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
+		'search'   => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
+		'year'     => isset( $_POST['year'] ) ? sanitize_text_field( wp_unslash( $_POST['year'] ) ) : '',
+		'month'    => isset( $_POST['month'] ) ? sanitize_text_field( wp_unslash( $_POST['month'] ) ) : '',
+		'category' => isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : '',
 	);
 
 	ob_start();
-	wfa_oa_render_stats_cards();
+	wfa_oa_render_stats_cards( $args );
 	$stats_html = ob_get_clean();
+
+	ob_start();
+	wfa_oa_render_expense_breakdown( $args );
+	$breakdown_html = ob_get_clean();
 
 	ob_start();
 	wfa_oa_render_orders_table( wfa_oa_query_orders( $args ) );
 	$table_html = ob_get_clean();
 
-	wp_send_json_success( array( 'stats' => $stats_html, 'table' => $table_html ) );
+	wp_send_json_success( array( 'stats' => $stats_html, 'breakdown' => $breakdown_html, 'table' => $table_html ) );
 }
 add_action( 'wp_ajax_wfa_oa_get_dashboard', 'wfa_oa_ajax_get_dashboard' );
 
@@ -72,18 +79,19 @@ function wfa_oa_collect_order_fields() {
 	list( $total_expense, $total_profit ) = wfa_oa_compute_totals( $total_income, $other_expense, $ad_deposit );
 
 	return array(
-		'customer_name'   => isset( $_POST['customer_name'] ) ? sanitize_text_field( wp_unslash( $_POST['customer_name'] ) ) : '',
-		'mobile'          => isset( $_POST['mobile'] ) ? sanitize_text_field( wp_unslash( $_POST['mobile'] ) ) : '',
-		'product'         => isset( $_POST['product'] ) ? sanitize_text_field( wp_unslash( $_POST['product'] ) ) : '',
-		'payment_amount'  => isset( $_POST['payment_amount'] ) ? round( (float) $_POST['payment_amount'], 2 ) : 0,
-		'work_start_date' => ! empty( $_POST['work_start_date'] ) ? sanitize_text_field( wp_unslash( $_POST['work_start_date'] ) ) : null,
-		'delivery_date'   => ! empty( $_POST['delivery_date'] ) ? sanitize_text_field( wp_unslash( $_POST['delivery_date'] ) ) : null,
-		'total_income'    => round( $total_income, 2 ),
-		'other_expense'   => round( $other_expense, 2 ),
-		'ad_deposit'      => round( $ad_deposit, 2 ),
-		'total_expense'   => $total_expense,
-		'total_profit'    => $total_profit,
-		'notes'           => isset( $_POST['notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['notes'] ) ) : '',
+		'customer_name'    => isset( $_POST['customer_name'] ) ? sanitize_text_field( wp_unslash( $_POST['customer_name'] ) ) : '',
+		'mobile'           => isset( $_POST['mobile'] ) ? sanitize_text_field( wp_unslash( $_POST['mobile'] ) ) : '',
+		'product'          => isset( $_POST['product'] ) ? sanitize_text_field( wp_unslash( $_POST['product'] ) ) : '',
+		'payment_amount'   => isset( $_POST['payment_amount'] ) ? round( (float) $_POST['payment_amount'], 2 ) : 0,
+		'work_start_date'  => ! empty( $_POST['work_start_date'] ) ? sanitize_text_field( wp_unslash( $_POST['work_start_date'] ) ) : null,
+		'delivery_date'    => ! empty( $_POST['delivery_date'] ) ? sanitize_text_field( wp_unslash( $_POST['delivery_date'] ) ) : null,
+		'total_income'     => round( $total_income, 2 ),
+		'other_expense'    => round( $other_expense, 2 ),
+		'expense_category' => isset( $_POST['expense_category'] ) ? sanitize_text_field( wp_unslash( $_POST['expense_category'] ) ) : '',
+		'ad_deposit'       => round( $ad_deposit, 2 ),
+		'total_expense'    => $total_expense,
+		'total_profit'     => $total_profit,
+		'notes'            => isset( $_POST['notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['notes'] ) ) : '',
 	);
 }
 
@@ -103,7 +111,7 @@ function wfa_oa_ajax_create_order() {
 	$wpdb->insert(
 		wfa_oa_orders_table(),
 		$data,
-		array( '%s', '%s', '%s', '%f', '%s', '%s', '%f', '%f', '%f', '%f', '%f', '%s', '%s', '%d', '%s' )
+		array( '%s', '%s', '%s', '%f', '%s', '%s', '%f', '%f', '%s', '%f', '%f', '%f', '%s', '%s', '%d', '%s' )
 	);
 
 	wp_send_json_success( array( 'order_id' => $wpdb->insert_id ) );
@@ -131,7 +139,7 @@ function wfa_oa_ajax_update_order() {
 		wfa_oa_orders_table(),
 		$data,
 		array( 'id' => $order_id ),
-		array( '%s', '%s', '%s', '%f', '%s', '%s', '%f', '%f', '%f', '%f', '%f', '%s', '%d', '%s' ),
+		array( '%s', '%s', '%s', '%f', '%s', '%s', '%f', '%f', '%s', '%f', '%f', '%f', '%s', '%d', '%s' ),
 		array( '%d' )
 	);
 

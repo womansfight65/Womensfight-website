@@ -44,12 +44,30 @@
 		}
 	}
 
-	var overlay, drawer, tableRegion, cardsRegion;
+	/* Expense-category field: toggle the free-text input when
+	   "+ Custom" is picked, same pattern as Lead CRM's Course field. */
+	function toggleCategoryCustom(root) {
+		var sel = root.querySelector('.oa-category-select');
+		var customInput = root.querySelector('.oa-category-custom');
+		if (!sel || !customInput) { return; }
+		customInput.style.display = (sel.value === '__custom__') ? 'block' : 'none';
+	}
+
+	function resolveCategoryCustom(data) {
+		if (data.expense_category === '__custom__') {
+			data.expense_category = data.expense_category_custom || '';
+		}
+		delete data.expense_category_custom;
+		return data;
+	}
+
+	var overlay, drawer, tableRegion, statsRegion, breakdownRegion;
 
 	function openDrawerWithHtml(html) {
 		drawer.innerHTML = '<button type="button" class="oa-drawer-close" id="oa-drawer-close">&times;</button>' + html;
 		overlay.classList.add('open');
 		document.body.style.overflow = 'hidden';
+		toggleCategoryCustom(drawer);
 	}
 
 	function closeDrawer() {
@@ -69,11 +87,20 @@
 		});
 	}
 
+	function currentFilters() {
+		return {
+			search: document.getElementById('oa-f-search').value,
+			year: document.getElementById('oa-f-year').value,
+			month: document.getElementById('oa-f-month').value,
+			category: document.getElementById('oa-f-category').value
+		};
+	}
+
 	function refreshDashboard() {
-		post('wfa_oa_get_dashboard', { search: document.getElementById('oa-f-search').value }).then(function (res) {
+		post('wfa_oa_get_dashboard', currentFilters()).then(function (res) {
 			if (res.success) {
-				cardsRegion.outerHTML = res.data.stats;
-				cardsRegion = document.querySelector('.oa-cards');
+				statsRegion.innerHTML = res.data.stats;
+				breakdownRegion.innerHTML = res.data.breakdown;
 				tableRegion.innerHTML = res.data.table;
 			}
 		});
@@ -89,7 +116,8 @@
 		overlay = document.getElementById('oa-drawer-overlay');
 		drawer = document.getElementById('oa-drawer');
 		tableRegion = document.getElementById('oa-table-region');
-		cardsRegion = document.querySelector('.oa-cards');
+		statsRegion = document.getElementById('oa-stats-region');
+		breakdownRegion = document.getElementById('oa-breakdown-region');
 
 		overlay.addEventListener('click', function (e) {
 			if (e.target === overlay) { closeDrawer(); }
@@ -111,11 +139,31 @@
 
 		var searchEl = document.getElementById('oa-f-search');
 		if (searchEl) { searchEl.addEventListener('input', debouncedRefresh); }
+		['oa-f-year', 'oa-f-month', 'oa-f-category'].forEach(function (id) {
+			var el = document.getElementById(id);
+			if (el) { el.addEventListener('change', refreshDashboard); }
+		});
+		var clearBtn = document.getElementById('oa-f-clear');
+		if (clearBtn) {
+			clearBtn.addEventListener('click', function () {
+				document.getElementById('oa-f-search').value = '';
+				document.getElementById('oa-f-year').value = '';
+				document.getElementById('oa-f-month').value = '';
+				document.getElementById('oa-f-category').value = '';
+				refreshDashboard();
+			});
+		}
 
 		/* Live income/expense/profit recalculation as staff type. */
 		document.addEventListener('input', function (e) {
 			if (e.target.classList.contains('oa-live-input')) {
 				recomputeLive(e.target.closest('.oa-drawer-inner'));
+			}
+		});
+
+		document.addEventListener('change', function (e) {
+			if (e.target.classList.contains('oa-category-select')) {
+				toggleCategoryCustom(e.target.closest('.oa-drawer-inner'));
 			}
 		});
 
@@ -128,7 +176,7 @@
 
 			if (form.id === 'oa-new-order-form') {
 				e.preventDefault();
-				post('wfa_oa_create_order', formToObject(form)).then(function (res) {
+				post('wfa_oa_create_order', resolveCategoryCustom(formToObject(form))).then(function (res) {
 					if (res.success) { closeDrawer(); refreshDashboard(); }
 					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
 				});
@@ -137,7 +185,7 @@
 			if (form.id === 'oa-order-info-form') {
 				e.preventDefault();
 				var orderId = form.closest('.oa-drawer-inner').getAttribute('data-order-id');
-				post('wfa_oa_update_order', Object.assign({ order_id: orderId }, formToObject(form))).then(function (res) {
+				post('wfa_oa_update_order', Object.assign({ order_id: orderId }, resolveCategoryCustom(formToObject(form)))).then(function (res) {
 					if (res.success) { openDrawerWithHtml(res.data.html); refreshDashboard(); }
 					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
 				});
