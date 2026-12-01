@@ -162,8 +162,8 @@
 					if (noteInput) { noteInput.value = 'বকেয়া সমাধান'; }
 				});
 			}
-			if (e.target.classList.contains('oa-view-ad-entry')) {
-				post('wfa_oa_get_ad_entry_view', { entry_id: e.target.getAttribute('data-entry-id') }).then(function (res) {
+			if (e.target.classList.contains('oa-view-owner-history')) {
+				post('wfa_oa_get_owner_history', { owner_label: e.target.getAttribute('data-owner') }).then(function (res) {
 					if (res.success) { openDrawerWithHtml(res.data.html); }
 				});
 			}
@@ -171,7 +171,7 @@
 				var delEntryId = e.target.getAttribute('data-entry-id');
 				if (!window.confirm('এই এন্ট্রি মুছে যাবে, নিশ্চিত?')) { return; }
 				post('wfa_oa_delete_ad_entry', { entry_id: delEntryId }).then(function (res) {
-					if (res.success) { refreshAdLedgerRegion(res.data.html); }
+					if (res.success) { closeDrawer(); refreshAdLedgerRegion(res.data.html); }
 					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
 				});
 			}

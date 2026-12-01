@@ -57,24 +57,26 @@ add_action( 'init', 'wfa_oa_ad_maybe_upgrade_db' );
  * balance (deposit - spend) — the figure that answers "কার জন্য কত
  * টাকা এড বাজেটে বাকি আছে".
  */
+/**
+ * One row per client/owner with everything about their ad money in a
+ * single line: name, their most recently-entered mobile/ads link, and
+ * the running deposit/spend/due totals — so nothing needs a second
+ * table to make sense of.
+ */
 function wfa_oa_get_ad_ledger_summary() {
 	global $wpdb;
 	$table = wfa_oa_ad_ledger_table();
 
 	return $wpdb->get_results(
-		"SELECT owner_label,
-			SUM(CASE WHEN entry_type = 'deposit' THEN amount ELSE 0 END) AS total_deposit,
-			SUM(CASE WHEN entry_type = 'spend' THEN amount ELSE 0 END) AS total_spend
-		FROM {$table}
-		GROUP BY owner_label
-		ORDER BY owner_label ASC"
+		"SELECT t1.owner_label,
+			SUM(CASE WHEN t1.entry_type = 'deposit' THEN t1.amount ELSE 0 END) AS total_deposit,
+			SUM(CASE WHEN t1.entry_type = 'spend' THEN t1.amount ELSE 0 END) AS total_spend,
+			(SELECT t2.mobile FROM {$table} t2 WHERE t2.owner_label = t1.owner_label AND t2.mobile != '' ORDER BY t2.id DESC LIMIT 1) AS mobile,
+			(SELECT t3.ads_post_link FROM {$table} t3 WHERE t3.owner_label = t1.owner_label AND t3.ads_post_link != '' ORDER BY t3.id DESC LIMIT 1) AS ads_post_link
+		FROM {$table} t1
+		GROUP BY t1.owner_label
+		ORDER BY t1.owner_label ASC"
 	);
-}
-
-function wfa_oa_get_ad_ledger_entries( $limit = 50 ) {
-	global $wpdb;
-	$table = wfa_oa_ad_ledger_table();
-	return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} ORDER BY entry_date DESC, id DESC LIMIT %d", $limit ) );
 }
 
 function wfa_oa_get_ad_ledger_entry( $entry_id ) {
@@ -107,61 +109,83 @@ function wfa_oa_ad_owner_suggestions() {
 
 function wfa_oa_render_ad_ledger_section( $open = false ) {
 	$summary = wfa_oa_get_ad_ledger_summary();
-	$entries = wfa_oa_get_ad_ledger_entries();
 
 	echo '<details class="oa-drawer-section" style="margin-bottom:24px;" id="oa-ad-ledger-section"' . ( $open ? ' open' : '' ) . '>';
 	echo '<summary class="oa-ad-summary">Ad বাজেট হিসাব — Deposit ও Daily Cost (ক্লিক করে খুলুন/বন্ধ করুন)</summary>';
 	echo '<div style="margin-top:14px;">';
-	echo '<p class="oa-hint">এড-এর জন্য জমা করা টাকা (Deposit) ও প্রতিদিনের এড খরচ (Spend) এখানে আলাদাভাবে ট্র্যাক হয় — কার জন্য (নিজের ব্যবসা বা নির্দিষ্ট কাস্টমার) এড চলছে তা অনুযায়ী ভাগ করা।</p>';
+	echo '<p class="oa-hint">প্রতিটা ক্লায়েন্টের (বা নিজের ব্যবসার) নাম, মোবাইল, Ads লিংক, মোট Deposit, মোট খরচ ও বাকি — সব একটা লাইনেই।</p>';
+
+	echo '<button type="button" class="btn btn-primary" id="oa-new-ad-entry" style="margin-bottom:16px;">+ নতুন Deposit/Spend এন্ট্রি</button>';
 
 	if ( $summary ) {
-		echo '<table class="oa-table" style="min-width:0; margin-bottom:16px;"><thead><tr><th>কার জন্য</th><th>মোট Deposit</th><th>মোট Spend</th><th>বাকি Balance / বকেয়া</th><th>অ্যাকশন</th></tr></thead><tbody>';
+		echo '<div class="oa-table-wrap"><table class="oa-table" style="min-width:0;"><thead><tr><th>নাম</th><th>মোবাইল</th><th>Ads URL</th><th>Deposit</th><th>খরচ</th><th>বাকি</th><th>অ্যাকশন</th></tr></thead><tbody>';
 		foreach ( $summary as $row ) {
 			$balance = round( (float) $row->total_deposit - (float) $row->total_spend, 2 );
 			$owner   = $row->owner_label ? $row->owner_label : '';
 			echo '<tr>';
 			echo '<td>' . esc_html( $owner ? $owner : '(উল্লেখ নেই)' ) . '</td>';
+			echo '<td>' . esc_html( $row->mobile ? $row->mobile : '—' ) . '</td>';
+			echo '<td>' . ( $row->ads_post_link ? '<a href="' . esc_url( $row->ads_post_link ) . '" target="_blank" rel="noopener">লিংক</a>' : '—' ) . '</td>';
 			echo '<td>' . wfa_oa_format_money( $row->total_deposit ) . '</td>';
 			echo '<td>' . wfa_oa_format_money( $row->total_spend ) . '</td>';
 			if ( $balance < 0 ) {
-				echo '<td class="oa-profit-neg">' . wfa_oa_format_money( abs( $balance ) ) . ' বকেয়া (Due)</td>';
-				echo '<td><button type="button" class="btn btn-ghost oa-settle-due" data-owner="' . esc_attr( $owner ) . '" data-due="' . esc_attr( abs( $balance ) ) . '">বকেয়া সমাধান করুন</button></td>';
+				echo '<td class="oa-profit-neg">' . wfa_oa_format_money( abs( $balance ) ) . ' বকেয়া</td>';
 			} else {
 				echo '<td class="oa-profit-pos">' . wfa_oa_format_money( $balance ) . '</td>';
-				echo '<td>—</td>';
 			}
+			echo '<td style="white-space:normal;">';
+			if ( $balance < 0 ) {
+				echo '<button type="button" class="btn btn-ghost oa-settle-due" data-owner="' . esc_attr( $owner ) . '" data-due="' . esc_attr( abs( $balance ) ) . '">পরিশোধ</button> ';
+			}
+			echo '<button type="button" class="btn btn-ghost oa-view-owner-history" data-owner="' . esc_attr( $owner ) . '">History</button>';
+			echo '</td>';
 			echo '</tr>';
 		}
-		echo '</tbody></table>';
+		echo '</tbody></table></div>';
 	} else {
 		echo '<p class="oa-hint">এখনো কোনো Ad Deposit/Spend এন্ট্রি যোগ হয়নি।</p>';
 	}
 
-	echo '<button type="button" class="btn btn-primary" id="oa-new-ad-entry" style="margin-bottom:16px;">+ নতুন Deposit/Spend এন্ট্রি</button>';
+	echo '</div></details>'; // #oa-ad-ledger-section
+}
 
-	if ( $entries ) {
-		echo '<div class="oa-table-wrap"><table class="oa-table" style="min-width:0;"><thead><tr><th>তারিখ</th><th>কার জন্য</th><th>ধরন</th><th>পরিমাণ</th><th>নোট</th><th>অ্যাকশন</th></tr></thead><tbody>';
+/**
+ * Full entry-by-entry history for one owner/client — reached via the
+ * "History" button in the consolidated summary row, so the day-by-day
+ * detail is still available without cluttering the main table.
+ */
+function wfa_oa_render_ad_owner_history( $owner_label ) {
+	global $wpdb;
+	$table   = wfa_oa_ad_ledger_table();
+	$entries = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE owner_label = %s ORDER BY entry_date DESC, id DESC", $owner_label ) );
+
+	echo '<div class="oa-drawer-inner">';
+	echo '<div class="oa-drawer-head"><h2>' . esc_html( $owner_label ) . ' — Ad খরচের হিস্ট্রি</h2></div>';
+	echo '<div class="oa-drawer-section">';
+
+	if ( ! $entries ) {
+		echo '<p class="oa-hint">কোনো এন্ট্রি পাওয়া যায়নি।</p>';
+	} else {
+		echo '<table class="oa-admission-table" style="width:100%; font-size:.86rem; border-collapse:collapse;"><thead><tr><th style="text-align:left;">তারিখ</th><th style="text-align:left;">ধরন</th><th style="text-align:left;">পরিমাণ</th><th style="text-align:left;">নোট</th><th></th></tr></thead><tbody>';
 		foreach ( $entries as $e ) {
 			$type_label = ( 'deposit' === $e->entry_type ) ? 'Deposit' : 'Spend';
 			$type_class = ( 'deposit' === $e->entry_type ) ? 'oa-profit-pos' : 'oa-profit-neg';
 			echo '<tr>';
-			echo '<td>' . esc_html( $e->entry_date ) . '</td>';
-			echo '<td>' . esc_html( $e->owner_label ? $e->owner_label : '—' ) . '</td>';
-			echo '<td class="' . esc_attr( $type_class ) . '">' . esc_html( $type_label ) . '</td>';
-			echo '<td>' . wfa_oa_format_money( $e->amount ) . '</td>';
-			echo '<td>' . esc_html( $e->note ) . '</td>';
-			echo '<td>';
-			echo '<button type="button" class="btn btn-ghost oa-view-ad-entry" data-entry-id="' . esc_attr( $e->id ) . '">View</button> ';
+			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border);">' . esc_html( $e->entry_date ) . '</td>';
+			echo '<td class="' . esc_attr( $type_class ) . '" style="padding:6px 0; border-bottom:1px solid var(--border);">' . esc_html( $type_label ) . '</td>';
+			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border);">' . wfa_oa_format_money( $e->amount ) . '</td>';
+			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border);">' . esc_html( $e->note ? $e->note : '—' ) . '</td>';
+			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border);">';
 			if ( current_user_can( 'manage_options' ) ) {
 				echo '<button type="button" class="btn wfa-danger oa-delete-ad-entry" data-entry-id="' . esc_attr( $e->id ) . '">ডিলিট</button>';
 			}
 			echo '</td>';
 			echo '</tr>';
 		}
-		echo '</tbody></table></div>';
+		echo '</tbody></table>';
 	}
 
-	echo '</div></details>'; // #oa-ad-ledger-section
+	echo '</div></div>';
 }
 
 function wfa_oa_render_ad_entry_form( $prefill = null ) {
@@ -195,29 +219,6 @@ function wfa_oa_render_ad_entry_form( $prefill = null ) {
 	echo '</div></div>';
 }
 
-function wfa_oa_render_ad_entry_view( $entry_id ) {
-	$e = wfa_oa_get_ad_ledger_entry( $entry_id );
-	if ( ! $e ) {
-		echo '<p>এন্ট্রি পাওয়া যায়নি।</p>';
-		return;
-	}
-	$type_label = ( 'deposit' === $e->entry_type ) ? 'Deposit (জমা)' : 'Spend (খরচ)';
-
-	echo '<div class="oa-drawer-inner">';
-	echo '<div class="oa-drawer-head"><h2>Ad Entry বিস্তারিত</h2></div>';
-	echo '<div class="oa-drawer-section">';
-	echo '<table class="oa-admission-table" style="width:100%; font-size:.86rem; border-collapse:collapse;">';
-	echo '<tr><th style="text-align:left; padding:6px 0; width:160px;">কার জন্য</th><td style="padding:6px 0;">' . esc_html( $e->owner_label ? $e->owner_label : '—' ) . '</td></tr>';
-	echo '<tr><th style="text-align:left; padding:6px 0;">মোবাইল নং</th><td style="padding:6px 0;">' . esc_html( $e->mobile ? $e->mobile : '—' ) . '</td></tr>';
-	echo '<tr><th style="text-align:left; padding:6px 0;">Ads Post Link</th><td style="padding:6px 0;">' . ( $e->ads_post_link ? '<a href="' . esc_url( $e->ads_post_link ) . '" target="_blank" rel="noopener">' . esc_html( $e->ads_post_link ) . '</a>' : '—' ) . '</td></tr>';
-	echo '<tr><th style="text-align:left; padding:6px 0;">ধরন</th><td style="padding:6px 0;">' . esc_html( $type_label ) . '</td></tr>';
-	echo '<tr><th style="text-align:left; padding:6px 0;">পরিমাণ</th><td style="padding:6px 0;">' . wfa_oa_format_money( $e->amount ) . '</td></tr>';
-	echo '<tr><th style="text-align:left; padding:6px 0;">তারিখ</th><td style="padding:6px 0;">' . esc_html( $e->entry_date ) . '</td></tr>';
-	echo '<tr><th style="text-align:left; padding:6px 0;">নোট</th><td style="padding:6px 0;">' . esc_html( $e->note ? $e->note : '—' ) . '</td></tr>';
-	echo '</table>';
-	echo '</div></div>';
-}
-
 /* ---------------------------------------------------------------------
  * AJAX handlers — same guard/nonce as the rest of Order Accounts.
  * ------------------------------------------------------------------- */
@@ -230,14 +231,14 @@ function wfa_oa_ajax_get_ad_entry_form() {
 }
 add_action( 'wp_ajax_wfa_oa_get_ad_entry_form', 'wfa_oa_ajax_get_ad_entry_form' );
 
-function wfa_oa_ajax_get_ad_entry_view() {
+function wfa_oa_ajax_get_owner_history() {
 	wfa_oa_ajax_guard();
-	$entry_id = isset( $_POST['entry_id'] ) ? absint( $_POST['entry_id'] ) : 0;
+	$owner_label = isset( $_POST['owner_label'] ) ? sanitize_text_field( wp_unslash( $_POST['owner_label'] ) ) : '';
 	ob_start();
-	wfa_oa_render_ad_entry_view( $entry_id );
+	wfa_oa_render_ad_owner_history( $owner_label );
 	wp_send_json_success( array( 'html' => ob_get_clean() ) );
 }
-add_action( 'wp_ajax_wfa_oa_get_ad_entry_view', 'wfa_oa_ajax_get_ad_entry_view' );
+add_action( 'wp_ajax_wfa_oa_get_owner_history', 'wfa_oa_ajax_get_owner_history' );
 
 function wfa_oa_ajax_add_ad_entry() {
 	wfa_oa_ajax_guard();
