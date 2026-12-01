@@ -105,12 +105,13 @@ function wfa_oa_ad_owner_suggestions() {
  * Rendering
  * ------------------------------------------------------------------- */
 
-function wfa_oa_render_ad_ledger_section() {
+function wfa_oa_render_ad_ledger_section( $open = false ) {
 	$summary = wfa_oa_get_ad_ledger_summary();
 	$entries = wfa_oa_get_ad_ledger_entries();
 
-	echo '<div class="oa-drawer-section" style="margin-bottom:24px;" id="oa-ad-ledger-section">';
-	echo '<h3>Ad বাজেট হিসাব — Deposit ও Daily Cost (আলাদা হিসাব)</h3>';
+	echo '<details class="oa-drawer-section" style="margin-bottom:24px;" id="oa-ad-ledger-section"' . ( $open ? ' open' : '' ) . '>';
+	echo '<summary class="oa-ad-summary">Ad বাজেট হিসাব — Deposit ও Daily Cost (ক্লিক করে খুলুন/বন্ধ করুন)</summary>';
+	echo '<div style="margin-top:14px;">';
 	echo '<p class="oa-hint">এড-এর জন্য জমা করা টাকা (Deposit) ও প্রতিদিনের এড খরচ (Spend) এখানে আলাদাভাবে ট্র্যাক হয় — কার জন্য (নিজের ব্যবসা বা নির্দিষ্ট কাস্টমার) এড চলছে তা অনুযায়ী ভাগ করা।</p>';
 
 	if ( $summary ) {
@@ -160,7 +161,7 @@ function wfa_oa_render_ad_ledger_section() {
 		echo '</tbody></table></div>';
 	}
 
-	echo '</div>'; // #oa-ad-ledger-section
+	echo '</div></details>'; // #oa-ad-ledger-section
 }
 
 function wfa_oa_render_ad_entry_form( $prefill = null ) {
@@ -271,7 +272,7 @@ function wfa_oa_ajax_add_ad_entry() {
 	);
 
 	ob_start();
-	wfa_oa_render_ad_ledger_section();
+	wfa_oa_render_ad_ledger_section( true );
 	wp_send_json_success( array( 'html' => ob_get_clean() ) );
 }
 add_action( 'wp_ajax_wfa_oa_add_ad_entry', 'wfa_oa_ajax_add_ad_entry' );
@@ -291,7 +292,7 @@ function wfa_oa_ajax_delete_ad_entry() {
 	$wpdb->delete( wfa_oa_ad_ledger_table(), array( 'id' => $entry_id ), array( '%d' ) );
 
 	ob_start();
-	wfa_oa_render_ad_ledger_section();
+	wfa_oa_render_ad_ledger_section( true );
 	wp_send_json_success( array( 'html' => ob_get_clean() ) );
 }
 add_action( 'wp_ajax_wfa_oa_delete_ad_entry', 'wfa_oa_ajax_delete_ad_entry' );
