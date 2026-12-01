@@ -212,10 +212,15 @@ function wfa_oa_available_years() {
 	$table = wfa_oa_orders_table();
 	$years = $wpdb->get_col( "SELECT DISTINCT YEAR(work_start_date) FROM {$table} WHERE work_start_date IS NOT NULL ORDER BY YEAR(work_start_date) DESC" );
 	$years = array_map( 'intval', $years );
-	$current_year = (int) current_time( 'Y' );
-	if ( ! in_array( $current_year, $years, true ) ) {
-		array_unshift( $years, $current_year );
+
+	// Always offer a fixed range (2024–2035) regardless of data, so
+	// future-dated orders can be filed/filtered in advance.
+	for ( $y = 2035; $y >= 2024; $y-- ) {
+		if ( ! in_array( $y, $years, true ) ) {
+			$years[] = $y;
+		}
 	}
+	rsort( $years );
 	return $years;
 }
 
