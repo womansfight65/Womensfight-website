@@ -9,6 +9,33 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * "Course Interested" field — the select's options are tagged with
+ * data-lead-type so crm.js can show only the options matching whatever
+ * Lead Type is currently chosen, plus a "Custom" option that reveals a
+ * free-text input for a service/course not on either list.
+ */
+function wfa_crm_render_course_field( $selected_value ) {
+	$academy    = wfa_crm_academy_courses();
+	$agency     = wfa_crm_agency_services();
+	$is_known   = in_array( $selected_value, $academy, true ) || in_array( $selected_value, $agency, true );
+	$is_custom  = ( '' !== $selected_value && ! $is_known );
+
+	echo '<div><label>Course / Service Interested</label>';
+	echo '<select name="course_interested" class="crm-course-select">';
+	echo '<option value="">সিলেক্ট করুন</option>';
+	foreach ( $academy as $c ) {
+		echo '<option data-lead-type="academy"' . selected( $selected_value, $c, false ) . '>' . esc_html( $c ) . '</option>';
+	}
+	foreach ( $agency as $c ) {
+		echo '<option data-lead-type="agency"' . selected( $selected_value, $c, false ) . '>' . esc_html( $c ) . '</option>';
+	}
+	echo '<option value="__custom__"' . selected( $is_custom, true, false ) . '>+ Custom (নিজে লিখুন)</option>';
+	echo '</select>';
+	echo '<input type="text" name="course_interested_custom" class="crm-course-custom" placeholder="সার্ভিস/কোর্সের নাম লিখুন" value="' . ( $is_custom ? esc_attr( $selected_value ) : '' ) . '" style="margin-top:8px;' . ( $is_custom ? '' : 'display:none;' ) . '">';
+	echo '</div>';
+}
+
 function wfa_crm_render_stat_group( $title, $items, $warn_label = '' ) {
 	echo '<div class="crm-stat-group">';
 	echo '<h4 class="crm-stat-group-title">' . esc_html( $title ) . '</h4>';
@@ -200,11 +227,7 @@ function wfa_crm_render_lead_drawer( $lead_id ) {
 	echo '<div><label>Phone</label><input type="text" name="phone" value="' . esc_attr( $lead->phone ) . '"></div>';
 	echo '<div><label>WhatsApp</label><input type="text" name="whatsapp" value="' . esc_attr( $lead->whatsapp ) . '"></div>';
 	echo '<div><label>Email</label><input type="email" name="email" value="' . esc_attr( $lead->email ) . '"></div>';
-	echo '<div><label>Course Interested</label><select name="course_interested">';
-	foreach ( wfa_crm_courses() as $c ) {
-		echo '<option' . selected( $lead->course_interested, $c, false ) . '>' . esc_html( $c ) . '</option>';
-	}
-	echo '</select></div>';
+	wfa_crm_render_course_field( $lead->course_interested );
 	echo '<div><label>Source</label><select name="source">';
 	foreach ( wfa_crm_sources() as $s ) {
 		echo '<option' . selected( $lead->source, $s, false ) . '>' . esc_html( $s ) . '</option>';
@@ -373,11 +396,7 @@ function wfa_crm_render_new_lead_form() {
 	echo '<div><label>Phone</label><input type="text" name="phone" required></div>';
 	echo '<div><label>WhatsApp</label><input type="text" name="whatsapp"></div>';
 	echo '<div><label>Email</label><input type="email" name="email"></div>';
-	echo '<div><label>Course Interested</label><select name="course_interested"><option value="">সিলেক্ট করুন</option>';
-	foreach ( wfa_crm_courses() as $c ) {
-		echo '<option>' . esc_html( $c ) . '</option>';
-	}
-	echo '</select></div>';
+	wfa_crm_render_course_field( '' );
 	echo '<div><label>Source</label><select name="source"><option value="">সিলেক্ট করুন</option>';
 	foreach ( wfa_crm_sources() as $s ) {
 		echo '<option>' . esc_html( $s ) . '</option>';

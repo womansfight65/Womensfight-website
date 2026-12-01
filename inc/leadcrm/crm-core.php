@@ -208,8 +208,32 @@ function wfa_crm_sources() {
 	return array( 'Facebook Ads', 'Instagram', 'WhatsApp', 'Messenger', 'TikTok', 'Website Form', 'Walk-in', 'Referral', 'Other' );
 }
 
-function wfa_crm_courses() {
+/**
+ * WF Academy's course list — shown when Lead Type = WF Academy.
+ */
+function wfa_crm_academy_courses() {
 	return array( 'Computer Operator Course', 'Graphic Design', 'Digital Marketing', 'Not sure yet' );
+}
+
+/**
+ * WF Agency's real service list — shown when Lead Type = WF Agency.
+ * Mirrors the site's actual service pages (womensfight_page_definitions
+ * in functions.php) so "Course Interested" reflects a real, bookable
+ * service rather than a student course.
+ */
+function wfa_crm_agency_services() {
+	return array( 'Digital Marketing', 'Website Development', 'Landing Page', 'Video Production', 'AI Agency', 'Business Automation', 'Social Media Analysis', 'Growth Partnership Program', 'Not sure yet' );
+}
+
+/**
+ * Combined, de-duplicated list — used where a lead-type-independent
+ * full list is needed (the dashboard's course filter dropdown, admin
+ * reporting). The lead-type-aware dropdowns (new lead form, drawer
+ * edit form) use wfa_crm_academy_courses()/wfa_crm_agency_services()
+ * directly instead, filtered live by the selected Lead Type.
+ */
+function wfa_crm_courses() {
+	return array_values( array_unique( array_merge( wfa_crm_academy_courses(), wfa_crm_agency_services() ) ) );
 }
 
 /**

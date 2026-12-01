@@ -23,10 +23,55 @@
 
 	var overlay, drawer, tableRegion, cardsRegion;
 
+	/* "Course Interested" field: show only the options matching the
+	   currently selected Lead Type, and toggle the free-text input when
+	   "+ Custom" is picked. Runs once right after the drawer/new-lead
+	   form HTML is injected, and again on every lead_type/course change. */
+	function filterCourseOptions(root) {
+		var typeSel = root.querySelector('select[name="lead_type"]');
+		var courseSel = root.querySelector('.crm-course-select');
+		if (!typeSel || !courseSel) { return; }
+		var type = typeSel.value;
+		var selectedStillVisible = false;
+		Array.prototype.forEach.call(courseSel.options, function (opt) {
+			if (!opt.hasAttribute('data-lead-type')) { return; }
+			var show = (opt.getAttribute('data-lead-type') === type);
+			opt.hidden = !show;
+			if (show && opt.selected) { selectedStillVisible = true; }
+		});
+		if (!selectedStillVisible && courseSel.value !== '' && courseSel.value !== '__custom__') {
+			courseSel.value = '';
+		}
+	}
+
+	function toggleCourseCustom(root) {
+		var courseSel = root.querySelector('.crm-course-select');
+		var customInput = root.querySelector('.crm-course-custom');
+		if (!courseSel || !customInput) { return; }
+		customInput.style.display = (courseSel.value === '__custom__') ? 'block' : 'none';
+	}
+
+	function initCourseField(root) {
+		filterCourseOptions(root);
+		toggleCourseCustom(root);
+	}
+
+	/* course_interested is submitted as the sentinel "__custom__" when
+	   that option is chosen — swap it for the free-text value before
+	   the AJAX post, and never send the helper field itself. */
+	function resolveCourseCustom(data) {
+		if (data.course_interested === '__custom__') {
+			data.course_interested = data.course_interested_custom || '';
+		}
+		delete data.course_interested_custom;
+		return data;
+	}
+
 	function openDrawerWithHtml(html) {
 		drawer.innerHTML = '<button type="button" class="crm-drawer-close" id="crm-drawer-close">&times;</button>' + html;
 		overlay.classList.add('open');
 		document.body.style.overflow = 'hidden';
+		initCourseField(drawer);
 	}
 
 	function closeDrawer() {
@@ -115,6 +160,17 @@
 			}
 		});
 
+		/* Lead Type / Course Interested live filtering, delegated the
+		   same way since both forms get replaced on every drawer load. */
+		document.addEventListener('change', function (e) {
+			if (e.target.matches('.crm-drawer-inner select[name="lead_type"]')) {
+				filterCourseOptions(e.target.closest('.crm-drawer-inner'));
+			}
+			if (e.target.classList.contains('crm-course-select')) {
+				toggleCourseCustom(e.target.closest('.crm-drawer-inner'));
+			}
+		});
+
 		['crm-f-search', 'crm-f-from', 'crm-f-to', 'crm-f-source', 'crm-f-course', 'crm-f-counselor', 'crm-f-status', 'crm-f-type'].forEach(function (id) {
 			var el = document.getElementById(id);
 			if (el) { el.addEventListener('input', debouncedRefresh); el.addEventListener('change', debouncedRefresh); }
@@ -129,7 +185,7 @@
 
 			if (form.id === 'crm-new-lead-form') {
 				e.preventDefault();
-				post('wfa_crm_create_lead', formToObject(form)).then(function (res) {
+				post('wfa_crm_create_lead', resolveCourseCustom(formToObject(form))).then(function (res) {
 					if (res.success) { closeDrawer(); refreshDashboard(); }
 					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
 				});
@@ -138,7 +194,7 @@
 			if (form.id === 'crm-lead-info-form') {
 				e.preventDefault();
 				var leadId = form.closest('.crm-drawer-inner').getAttribute('data-lead-id');
-				post('wfa_crm_save_lead_info', Object.assign({ lead_id: leadId }, formToObject(form))).then(function (res) {
+				post('wfa_crm_save_lead_info', Object.assign({ lead_id: leadId }, resolveCourseCustom(formToObject(form)))).then(function (res) {
 					if (res.success) { openDrawerWithHtml(res.data.html); refreshDashboard(); }
 				});
 			}
