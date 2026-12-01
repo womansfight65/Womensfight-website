@@ -202,6 +202,7 @@ function wfa_oa_render_new_order_form() {
 
 function wfa_oa_render_dashboard() {
 	echo '<h1 style="margin-bottom:18px;">Order Accounts</h1>';
+	wfa_oa_render_ad_ledger_section();
 	echo '<div id="oa-stats-region">';
 	wfa_oa_render_stats_cards();
 	echo '</div>';

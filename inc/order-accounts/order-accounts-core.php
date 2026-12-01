@@ -245,3 +245,4 @@ function wfa_oa_get_order( $order_id ) {
 
 require_once __DIR__ . '/order-accounts-render.php';
 require_once __DIR__ . '/order-accounts-handlers.php';
+require_once __DIR__ . '/order-accounts-ad-ledger.php';

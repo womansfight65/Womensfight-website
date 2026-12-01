@@ -61,7 +61,12 @@
 		return data;
 	}
 
-	var overlay, drawer, tableRegion, statsRegion, breakdownRegion;
+	var overlay, drawer, tableRegion, statsRegion, breakdownRegion, adLedgerRegion;
+
+	function refreshAdLedgerRegion(html) {
+		adLedgerRegion.outerHTML = html;
+		adLedgerRegion = document.getElementById('oa-ad-ledger-section');
+	}
 
 	function openDrawerWithHtml(html) {
 		drawer.innerHTML = '<button type="button" class="oa-drawer-close" id="oa-drawer-close">&times;</button>' + html;
@@ -118,6 +123,7 @@
 		tableRegion = document.getElementById('oa-table-region');
 		statsRegion = document.getElementById('oa-stats-region');
 		breakdownRegion = document.getElementById('oa-breakdown-region');
+		adLedgerRegion = document.getElementById('oa-ad-ledger-section');
 
 		overlay.addEventListener('click', function (e) {
 			if (e.target === overlay) { closeDrawer(); }
@@ -132,6 +138,19 @@
 				if (!window.confirm('এই Order স্থায়ীভাবে মুছে যাবে, ফেরত আনা যাবে না। নিশ্চিত?')) { return; }
 				post('wfa_oa_delete_order', { order_id: delId }).then(function (res) {
 					if (res.success) { closeDrawer(); refreshDashboard(); }
+					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
+				});
+			}
+			if (e.target.id === 'oa-new-ad-entry') {
+				post('wfa_oa_get_ad_entry_form', {}).then(function (res) {
+					if (res.success) { openDrawerWithHtml(res.data.html); }
+				});
+			}
+			if (e.target.classList.contains('oa-delete-ad-entry')) {
+				var delEntryId = e.target.getAttribute('data-entry-id');
+				if (!window.confirm('এই এন্ট্রি মুছে যাবে, নিশ্চিত?')) { return; }
+				post('wfa_oa_delete_ad_entry', { entry_id: delEntryId }).then(function (res) {
+					if (res.success) { refreshAdLedgerRegion(res.data.html); }
 					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
 				});
 			}
@@ -187,6 +206,14 @@
 				var orderId = form.closest('.oa-drawer-inner').getAttribute('data-order-id');
 				post('wfa_oa_update_order', Object.assign({ order_id: orderId }, resolveCategoryCustom(formToObject(form)))).then(function (res) {
 					if (res.success) { openDrawerWithHtml(res.data.html); refreshDashboard(); }
+					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
+				});
+			}
+
+			if (form.id === 'oa-ad-entry-form') {
+				e.preventDefault();
+				post('wfa_oa_add_ad_entry', formToObject(form)).then(function (res) {
+					if (res.success) { closeDrawer(); refreshAdLedgerRegion(res.data.html); }
 					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
 				});
 			}
