@@ -52,6 +52,16 @@ require_once get_template_directory() . '/inc/accounts/accounts-core.php';
 require_once get_template_directory() . '/inc/leadcrm/crm-core.php';
 
 /**
+ * Order Accounts — a private, login-gated front-end dashboard (not
+ * wp-admin) for tracking per-customer-order income/expense/profit,
+ * entirely self-contained in inc/order-accounts/. See
+ * inc/order-accounts/order-accounts-core.php for the data model,
+ * role/capability and query helpers; page-order-accounts.php is the
+ * dedicated front-end template (slug: order-accounts) that renders it.
+ */
+require_once get_template_directory() . '/inc/order-accounts/order-accounts-core.php';
+
+/**
  * WF-Invoice — invoice management system, fully isolated like the
  * Academy/Accounts/Lead CRM modules. See inc/invoice/invoice-core.php
  * for the data model; page-wf-invoice.php (slug: wf-invoice) is the

@@ -1,0 +1,89 @@
+/* Order Accounts — scoped to /order-accounts/ only. Reuses the public
+   theme's :root color tokens (style.css is enqueued alongside this
+   file) so it stays visually consistent with the brand, but none of
+   this leaks onto any other page. */
+
+body.wfa-oa-body{margin:0; background:var(--bg); color:var(--ink); font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;}
+.wfa-oa-topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 24px; border-bottom:1px solid var(--border); background:var(--surface);}
+.wfa-oa-topbar .brand{display:flex; align-items:center; gap:10px; font-weight:700;}
+.wfa-oa-topbar .brand img{height:30px; width:auto;}
+.wfa-oa-topbar .who{font-size:.85rem; color:var(--ink-faint); display:flex; align-items:center; gap:14px;}
+.wfa-oa-topbar .who a{color:var(--pink-light); text-decoration:none; font-weight:700;}
+
+.oa-wrap{max-width:1360px; margin:0 auto; padding:24px;}
+
+/* Login screen */
+.oa-login-wrap{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;}
+.oa-login-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:40px 36px; width:100%; max-width:380px;}
+.oa-login-card h1{font-size:1.4rem; margin-bottom:6px;}
+.oa-login-card p.sub{color:var(--ink-faint); font-size:.88rem; margin-bottom:24px;}
+.oa-login-card label{font-size:.8rem; font-weight:700; color:var(--ink-faint); display:block; margin-bottom:7px;}
+.oa-login-card input{width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--border); background:var(--bg-2); color:var(--ink); font-family:inherit; font-size:.92rem; margin-bottom:16px;}
+.oa-login-card input:focus{outline:none; border-color:var(--pink);}
+.oa-login-error{background:rgba(243,20,123,.12); border:1px solid rgba(243,20,123,.3); color:var(--pink-light); padding:10px 14px; border-radius:10px; font-size:.85rem; margin-bottom:16px;}
+
+/* Stat cards */
+.oa-cards{display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; margin-bottom:24px;}
+.oa-card{background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--pink); border-radius:16px; padding:16px 18px; box-shadow:var(--shadow); transition:transform .15s ease, box-shadow .15s ease;}
+.oa-card:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(0,0,0,.25);}
+.oa-card span{display:block; color:var(--ink-faint); font-size:.8rem; margin-bottom:6px;}
+.oa-card b{display:block; font-size:1.5rem; font-weight:700; color:var(--ink);}
+.oa-card-profit{border-top-color:#2ecf85;}
+.oa-card-profit b{color:#2ecf85;}
+.oa-card-expense{border-top-color:var(--pink-light);}
+.oa-card-expense b{color:var(--pink-light);}
+
+/* Filters */
+.oa-filters{display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-bottom:18px; align-items:center;}
+.oa-filters input, .oa-filters select{width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-family:inherit; font-size:.86rem;}
+.oa-filters input[type="text"]{grid-column:1 / -1;}
+
+/* Table */
+.oa-table-wrap{overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface);}
+.oa-table{width:100%; border-collapse:collapse; min-width:1040px; font-size:.86rem;}
+.oa-table th, .oa-table td{padding:12px 14px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap;}
+.oa-table th{color:var(--ink-faint); font-size:.74rem; text-transform:uppercase; letter-spacing:.03em;}
+.oa-table tbody tr:last-child td{border-bottom:none;}
+.oa-table tbody tr:hover{background:var(--surface-2);}
+.oa-profit-pos{color:#2ecf85; font-weight:700;}
+.oa-profit-neg{color:#ff5c5c; font-weight:700;}
+
+/* Drawer */
+.oa-drawer-overlay{position:fixed; inset:0; background:rgba(5,4,12,.65); backdrop-filter:blur(2px); z-index:300; display:none;}
+.oa-drawer-overlay.open{display:block;}
+.oa-drawer{position:fixed; top:0; right:0; bottom:0; width:100%; max-width:560px; background:var(--bg); border-left:1px solid var(--border); z-index:301; transform:translateX(100%); transition:transform .25s ease; overflow-y:auto; padding:28px;}
+.oa-drawer-overlay.open .oa-drawer{transform:translateX(0);}
+.oa-drawer-close{position:absolute; top:20px; right:20px; width:36px; height:36px; border-radius:50%; background:var(--surface); border:1px solid var(--border); color:var(--ink); font-size:1.3rem; cursor:pointer;}
+
+.oa-drawer-head{margin-bottom:18px; padding-right:40px;}
+.oa-drawer-head h2{font-size:1.2rem; margin-bottom:8px;}
+.oa-drawer-code{font-size:.78rem; color:var(--ink-faint); font-weight:600;}
+
+.oa-drawer-section{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px;}
+.oa-drawer-section h3{font-size:.95rem; margin-bottom:12px;}
+
+.oa-inline-form label{font-size:.75rem; font-weight:700; color:var(--ink-faint); display:block; margin-bottom:5px;}
+.oa-inline-form input, .oa-inline-form select, .oa-inline-form textarea{width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--border); background:var(--bg-2); color:var(--ink); font-family:inherit; font-size:.84rem; margin-bottom:10px;}
+.oa-inline-form textarea{resize:vertical;}
+.oa-grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+
+.oa-profit-box{background:var(--bg-2); border:1px dashed var(--border); border-radius:12px; padding:14px; margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:.86rem;}
+.oa-profit-box span{display:block; color:var(--ink-faint); font-size:.76rem;}
+.oa-profit-box b{display:block; font-size:1.1rem;}
+
+.oa-hint{font-size:.82rem; color:var(--ink-faint);}
+
+.wfa-danger{background:#d63638; color:#fff; border-color:#d63638;}
+.wfa-danger:hover{background:#b32d2e; border-color:#b32d2e;}
+
+@media (max-width:900px){
+  .oa-cards{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:640px){
+  .oa-wrap{padding:14px;}
+  .oa-cards{grid-template-columns:1fr;}
+  .oa-filters{grid-template-columns:1fr;}
+  .oa-grid2{grid-template-columns:1fr;}
+  .oa-profit-box{grid-template-columns:1fr;}
+  .oa-drawer{max-width:100%; padding:20px;}
+}
