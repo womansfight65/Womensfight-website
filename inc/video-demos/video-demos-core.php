@@ -192,7 +192,9 @@ function womensfight_get_video_demo_list() {
  */
 function womensfight_video_embed_url( $url ) {
 	if ( preg_match( '~youtu\.be/([A-Za-z0-9_-]+)~', $url, $m ) || preg_match( '~youtube\.com/watch\?v=([A-Za-z0-9_-]+)~', $url, $m ) || preg_match( '~youtube\.com/shorts/([A-Za-z0-9_-]+)~', $url, $m ) ) {
-		return 'https://www.youtube.com/embed/' . $m[1];
+		// rel=0 stops YouTube suggesting other channels' videos once
+		// playback ends; modestbranding trims the YouTube logo overlay.
+		return 'https://www.youtube.com/embed/' . $m[1] . '?rel=0&modestbranding=1';
 	}
 	if ( preg_match( '~vimeo\.com/(\d+)~', $url, $m ) ) {
 		return 'https://player.vimeo.com/video/' . $m[1];

@@ -182,6 +182,9 @@ function wfa_crm_render_lead_drawer( $lead_id ) {
 	echo '<div class="crm-drawer-head">';
 	echo '<h2>' . esc_html( $lead->name ? $lead->name : $lead->lead_code ) . ' <span class="crm-drawer-code">' . esc_html( $lead->lead_code ) . '</span></h2>';
 	echo wfa_crm_type_badge( $lead->lead_type ) . ' ' . wfa_crm_status_badge( $lead->status );
+	if ( current_user_can( 'manage_options' ) ) {
+		echo ' <button type="button" class="btn wfa-danger crm-delete-lead" data-lead-id="' . esc_attr( $lead->id ) . '" style="float:right;">Lead ডিলিট করুন</button>';
+	}
 	echo '</div>';
 
 	/* ---- Section 1: Lead Information ---- */

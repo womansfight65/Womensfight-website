@@ -173,6 +173,33 @@ function wfa_crm_ajax_save_lead_info() {
 add_action( 'wp_ajax_wfa_crm_save_lead_info', 'wfa_crm_ajax_save_lead_info' );
 
 /* ---------------------------------------------------------------------
+ * Delete a lead permanently — admin-only (manage_options), in addition
+ * to normal CRM access, since this is destructive and irreversible.
+ * Cascades to the lead's conversations, follow-ups and admission row,
+ * so no orphaned rows are left behind in the other three tables.
+ * ------------------------------------------------------------------- */
+function wfa_crm_ajax_delete_lead() {
+	wfa_crm_ajax_guard();
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => 'শুধু Administrator Lead ডিলিট করতে পারেন।' ), 403 );
+	}
+	global $wpdb;
+
+	$lead_id = isset( $_POST['lead_id'] ) ? absint( $_POST['lead_id'] ) : 0;
+	if ( ! $lead_id || ! wfa_crm_get_lead( $lead_id ) ) {
+		wp_send_json_error( array( 'message' => 'Lead খুঁজে পাওয়া যায়নি।' ) );
+	}
+
+	$wpdb->delete( wfa_crm_conversations_table(), array( 'lead_id' => $lead_id ), array( '%d' ) );
+	$wpdb->delete( wfa_crm_followups_table(), array( 'lead_id' => $lead_id ), array( '%d' ) );
+	$wpdb->delete( wfa_crm_admissions_table(), array( 'lead_id' => $lead_id ), array( '%d' ) );
+	$wpdb->delete( wfa_crm_leads_table(), array( 'id' => $lead_id ), array( '%d' ) );
+
+	wp_send_json_success( array( 'deleted' => true ) );
+}
+add_action( 'wp_ajax_wfa_crm_delete_lead', 'wfa_crm_ajax_delete_lead' );
+
+/* ---------------------------------------------------------------------
  * Change status
  * ------------------------------------------------------------------- */
 function wfa_crm_ajax_change_status() {

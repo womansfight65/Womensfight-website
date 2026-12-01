@@ -105,6 +105,14 @@
 					if (res.success) { openDrawerWithHtml(res.data.html); refreshDashboard(); }
 				});
 			}
+			if (e.target.classList.contains('crm-delete-lead')) {
+				var delLeadId = e.target.getAttribute('data-lead-id');
+				if (!window.confirm('এই Lead এবং এর সব হিস্ট্রি (কথোপকথন, ফলো-আপ) স্থায়ীভাবে মুছে যাবে, ফেরত আনা যাবে না। নিশ্চিত?')) { return; }
+				post('wfa_crm_delete_lead', { lead_id: delLeadId }).then(function (res) {
+					if (res.success) { closeDrawer(); refreshDashboard(); }
+					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
+				});
+			}
 		});
 
 		['crm-f-search', 'crm-f-from', 'crm-f-to', 'crm-f-source', 'crm-f-course', 'crm-f-counselor', 'crm-f-status', 'crm-f-type'].forEach(function (id) {

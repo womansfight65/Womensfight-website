@@ -108,6 +108,9 @@ body.wfa-crm-body{margin:0; background:var(--bg); color:var(--ink); font-family:
 
 .crm-hint{font-size:.82rem; color:var(--ink-faint);}
 
+.wfa-danger{background:#d63638; color:#fff; border-color:#d63638;}
+.wfa-danger:hover{background:#b32d2e; border-color:#b32d2e;}
+
 @media (max-width:900px){
   .crm-cards{grid-template-columns:1fr 1fr;}
 }
