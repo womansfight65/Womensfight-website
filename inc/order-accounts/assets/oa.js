@@ -146,6 +146,22 @@
 					if (res.success) { openDrawerWithHtml(res.data.html); }
 				});
 			}
+			if (e.target.classList.contains('oa-settle-due')) {
+				var owner = e.target.getAttribute('data-owner');
+				var due = e.target.getAttribute('data-due');
+				post('wfa_oa_get_ad_entry_form', {}).then(function (res) {
+					if (!res.success) { return; }
+					openDrawerWithHtml(res.data.html);
+					var ownerInput = drawer.querySelector('input[name="owner_label"]');
+					var amountInput = drawer.querySelector('input[name="amount"]');
+					var typeSelect = drawer.querySelector('select[name="entry_type"]');
+					var noteInput = drawer.querySelector('input[name="note"]');
+					if (ownerInput) { ownerInput.value = owner; }
+					if (amountInput) { amountInput.value = due; }
+					if (typeSelect) { typeSelect.value = 'deposit'; }
+					if (noteInput) { noteInput.value = 'বকেয়া সমাধান'; }
+				});
+			}
 			if (e.target.classList.contains('oa-delete-ad-entry')) {
 				var delEntryId = e.target.getAttribute('data-entry-id');
 				if (!window.confirm('এই এন্ট্রি মুছে যাবে, নিশ্চিত?')) { return; }

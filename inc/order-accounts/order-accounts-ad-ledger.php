@@ -112,15 +112,21 @@ function wfa_oa_render_ad_ledger_section() {
 	echo '<p class="oa-hint">এড-এর জন্য জমা করা টাকা (Deposit) ও প্রতিদিনের এড খরচ (Spend) এখানে আলাদাভাবে ট্র্যাক হয় — কার জন্য (নিজের ব্যবসা বা নির্দিষ্ট কাস্টমার) এড চলছে তা অনুযায়ী ভাগ করা।</p>';
 
 	if ( $summary ) {
-		echo '<table class="oa-table" style="min-width:0; margin-bottom:16px;"><thead><tr><th>কার জন্য</th><th>মোট Deposit</th><th>মোট Spend</th><th>বাকি Balance</th></tr></thead><tbody>';
+		echo '<table class="oa-table" style="min-width:0; margin-bottom:16px;"><thead><tr><th>কার জন্য</th><th>মোট Deposit</th><th>মোট Spend</th><th>বাকি Balance / বকেয়া</th><th>অ্যাকশন</th></tr></thead><tbody>';
 		foreach ( $summary as $row ) {
-			$balance = (float) $row->total_deposit - (float) $row->total_spend;
-			$balance_class = ( $balance >= 0 ) ? 'oa-profit-pos' : 'oa-profit-neg';
+			$balance = round( (float) $row->total_deposit - (float) $row->total_spend, 2 );
+			$owner   = $row->owner_label ? $row->owner_label : '';
 			echo '<tr>';
-			echo '<td>' . esc_html( $row->owner_label ? $row->owner_label : '(উল্লেখ নেই)' ) . '</td>';
+			echo '<td>' . esc_html( $owner ? $owner : '(উল্লেখ নেই)' ) . '</td>';
 			echo '<td>' . wfa_oa_format_money( $row->total_deposit ) . '</td>';
 			echo '<td>' . wfa_oa_format_money( $row->total_spend ) . '</td>';
-			echo '<td class="' . esc_attr( $balance_class ) . '">' . wfa_oa_format_money( $balance ) . '</td>';
+			if ( $balance < 0 ) {
+				echo '<td class="oa-profit-neg">' . wfa_oa_format_money( abs( $balance ) ) . ' বকেয়া (Due)</td>';
+				echo '<td><button type="button" class="btn btn-ghost oa-settle-due" data-owner="' . esc_attr( $owner ) . '" data-due="' . esc_attr( abs( $balance ) ) . '">বকেয়া সমাধান করুন</button></td>';
+			} else {
+				echo '<td class="oa-profit-pos">' . wfa_oa_format_money( $balance ) . '</td>';
+				echo '<td>—</td>';
+			}
 			echo '</tr>';
 		}
 		echo '</tbody></table>';
