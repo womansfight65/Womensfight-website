@@ -162,6 +162,11 @@
 					if (noteInput) { noteInput.value = 'বকেয়া সমাধান'; }
 				});
 			}
+			if (e.target.classList.contains('oa-view-ad-entry')) {
+				post('wfa_oa_get_ad_entry_view', { entry_id: e.target.getAttribute('data-entry-id') }).then(function (res) {
+					if (res.success) { openDrawerWithHtml(res.data.html); }
+				});
+			}
 			if (e.target.classList.contains('oa-delete-ad-entry')) {
 				var delEntryId = e.target.getAttribute('data-entry-id');
 				if (!window.confirm('এই এন্ট্রি মুছে যাবে, নিশ্চিত?')) { return; }
