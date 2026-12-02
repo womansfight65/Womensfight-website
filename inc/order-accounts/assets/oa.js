@@ -63,9 +63,29 @@
 
 	var overlay, drawer, tableRegion, statsRegion, breakdownRegion, adLedgerRegion;
 
-	function refreshAdLedgerRegion(html) {
+	function refreshAdLedgerRegion(html, keepSearchFocus) {
 		adLedgerRegion.outerHTML = html;
 		adLedgerRegion = document.getElementById('oa-ad-ledger-section');
+		if (keepSearchFocus) {
+			var searchEl = document.getElementById('oa-ad-search');
+			if (searchEl) {
+				searchEl.focus();
+				var v = searchEl.value;
+				searchEl.value = '';
+				searchEl.value = v;
+			}
+		}
+	}
+
+	var adSearchTimer;
+	function debouncedAdSearch() {
+		clearTimeout(adSearchTimer);
+		adSearchTimer = setTimeout(function () {
+			var searchEl = document.getElementById('oa-ad-search');
+			post('wfa_oa_search_ad_ledger', { search: searchEl ? searchEl.value : '' }).then(function (res) {
+				if (res.success) { refreshAdLedgerRegion(res.data.html, true); }
+			});
+		}, 350);
 	}
 
 	function openDrawerWithHtml(html) {
@@ -198,6 +218,9 @@
 		document.addEventListener('input', function (e) {
 			if (e.target.classList.contains('oa-live-input')) {
 				recomputeLive(e.target.closest('.oa-drawer-inner'));
+			}
+			if (e.target.id === 'oa-ad-search') {
+				debouncedAdSearch();
 			}
 		});
 

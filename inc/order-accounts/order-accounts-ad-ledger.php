@@ -63,20 +63,29 @@ add_action( 'init', 'wfa_oa_ad_maybe_upgrade_db' );
  * the running deposit/spend/due totals — so nothing needs a second
  * table to make sense of.
  */
-function wfa_oa_get_ad_ledger_summary() {
+function wfa_oa_get_ad_ledger_summary( $search = '' ) {
 	global $wpdb;
 	$table = wfa_oa_ad_ledger_table();
 
-	return $wpdb->get_results(
-		"SELECT t1.owner_label,
+	$having = '';
+	$params = array();
+	if ( '' !== $search ) {
+		$like   = '%' . $wpdb->esc_like( $search ) . '%';
+		$having = ' HAVING t1.owner_label LIKE %s OR mobile LIKE %s';
+		$params = array( $like, $like );
+	}
+
+	$sql = "SELECT t1.owner_label,
 			SUM(CASE WHEN t1.entry_type = 'deposit' THEN t1.amount ELSE 0 END) AS total_deposit,
 			SUM(CASE WHEN t1.entry_type = 'spend' THEN t1.amount ELSE 0 END) AS total_spend,
 			(SELECT t2.mobile FROM {$table} t2 WHERE t2.owner_label = t1.owner_label AND t2.mobile != '' ORDER BY t2.id DESC LIMIT 1) AS mobile,
 			(SELECT t3.ads_post_link FROM {$table} t3 WHERE t3.owner_label = t1.owner_label AND t3.ads_post_link != '' ORDER BY t3.id DESC LIMIT 1) AS ads_post_link
 		FROM {$table} t1
 		GROUP BY t1.owner_label
-		ORDER BY t1.owner_label ASC"
-	);
+		{$having}
+		ORDER BY t1.owner_label ASC";
+
+	return $params ? $wpdb->get_results( $wpdb->prepare( $sql, $params ) ) : $wpdb->get_results( $sql );
 }
 
 function wfa_oa_get_ad_owner_summary_row( $owner_label ) {
@@ -126,13 +135,15 @@ function wfa_oa_ad_owner_suggestions() {
  * Rendering
  * ------------------------------------------------------------------- */
 
-function wfa_oa_render_ad_ledger_section( $open = false ) {
-	$summary = wfa_oa_get_ad_ledger_summary();
+function wfa_oa_render_ad_ledger_section( $open = false, $search = '' ) {
+	$summary = wfa_oa_get_ad_ledger_summary( $search );
 
 	echo '<details class="oa-drawer-section" style="margin-bottom:24px;" id="oa-ad-ledger-section"' . ( $open ? ' open' : '' ) . '>';
 	echo '<summary class="oa-ad-summary">Ad বাজেট হিসাব — Deposit ও Daily Cost (ক্লিক করে খুলুন/বন্ধ করুন)</summary>';
 	echo '<div style="margin-top:14px;">';
 	echo '<p class="oa-hint">প্রতিটা ক্লায়েন্টের (বা নিজের ব্যবসার) নাম, মোবাইল, Ads লিংক, মোট Deposit, মোট খরচ ও বাকি — সব একটা লাইনেই।</p>';
+
+	echo '<div class="oa-filters" style="margin-bottom:14px;"><input type="text" id="oa-ad-search" placeholder="নাম বা মোবাইল দিয়ে খুঁজুন" value="' . esc_attr( $search ) . '"></div>';
 
 	echo '<button type="button" class="btn btn-primary" id="oa-new-ad-entry" style="margin-bottom:16px;">+ নতুন Deposit/Spend এন্ট্রি</button>';
 
@@ -298,6 +309,15 @@ function wfa_oa_ajax_get_owner_history() {
 	wp_send_json_success( array( 'html' => ob_get_clean() ) );
 }
 add_action( 'wp_ajax_wfa_oa_get_owner_history', 'wfa_oa_ajax_get_owner_history' );
+
+function wfa_oa_ajax_search_ad_ledger() {
+	wfa_oa_ajax_guard();
+	$search = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
+	ob_start();
+	wfa_oa_render_ad_ledger_section( true, $search );
+	wp_send_json_success( array( 'html' => ob_get_clean() ) );
+}
+add_action( 'wp_ajax_wfa_oa_search_ad_ledger', 'wfa_oa_ajax_search_ad_ledger' );
 
 function wfa_oa_ajax_add_ad_entry() {
 	wfa_oa_ajax_guard();
