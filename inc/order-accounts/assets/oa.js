@@ -77,17 +77,9 @@
 		}
 	}
 
-	function adLedgerFilters() {
-		var searchEl = document.getElementById('oa-ad-search');
-		var usdYearEl = document.getElementById('oa-ad-usd-year');
-		return {
-			search: searchEl ? searchEl.value : '',
-			usd_year: usdYearEl ? usdYearEl.value : ''
-		};
-	}
-
 	function refreshAdLedger(keepSearchFocus) {
-		post('wfa_oa_search_ad_ledger', adLedgerFilters()).then(function (res) {
+		var searchEl = document.getElementById('oa-ad-search');
+		post('wfa_oa_search_ad_ledger', { search: searchEl ? searchEl.value : '' }).then(function (res) {
 			if (res.success) { refreshAdLedgerRegion(res.data.html, keepSearchFocus); }
 		});
 	}
@@ -244,8 +236,11 @@
 			if (e.target.classList.contains('oa-category-select')) {
 				toggleCategoryCustom(e.target.closest('.oa-drawer-inner'));
 			}
-			if (e.target.id === 'oa-ad-usd-year') {
-				refreshAdLedger(false);
+			if (e.target.id === 'oa-usd-rate') {
+				post('wfa_oa_update_usd_rate', { usd_rate: e.target.value }).then(function (res) {
+					if (res.success) { refreshAdLedgerRegion(res.data.html); }
+					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
+				});
 			}
 		});
 
