@@ -143,6 +143,20 @@ function wfa_oa_render_ad_ledger_section( $open = false, $search = '' ) {
 	echo '<div style="margin-top:14px;">';
 	echo '<p class="oa-hint">প্রতিটা ক্লায়েন্টের (বা নিজের ব্যবসার) নাম, মোবাইল, Ads লিংক, মোট Deposit, মোট খরচ ও বাকি — সব একটা লাইনেই।</p>';
 
+	$total_ad_deposit = 0.0;
+	$total_ad_spend   = 0.0;
+	foreach ( $summary as $row ) {
+		$total_ad_deposit += (float) $row->total_deposit;
+		$total_ad_spend   += (float) $row->total_spend;
+	}
+	$total_ad_profit = $total_ad_deposit - $total_ad_spend;
+
+	echo '<div class="oa-cards" style="margin-bottom:16px;">';
+	echo '<div class="oa-card"><span>মোট Ad ডিপোজিট</span><b>' . wfa_oa_format_money( $total_ad_deposit ) . '</b></div>';
+	echo '<div class="oa-card oa-card-expense"><span>মোট Ad খরচ</span><b>' . wfa_oa_format_money( $total_ad_spend ) . '</b></div>';
+	echo '<div class="oa-card oa-card-profit"><span>মোট Ad প্রফিট (ডিপোজিট − খরচ)</span><b style="color:' . ( $total_ad_profit < 0 ? '#ff5c5c' : '#2ecf85' ) . ';">' . wfa_oa_format_money( $total_ad_profit ) . '</b></div>';
+	echo '</div>';
+
 	echo '<div class="oa-filters" style="margin-bottom:14px;"><input type="text" id="oa-ad-search" placeholder="নাম বা মোবাইল দিয়ে খুঁজুন" value="' . esc_attr( $search ) . '"></div>';
 
 	echo '<button type="button" class="btn btn-primary" id="oa-new-ad-entry" style="margin-bottom:16px;">+ নতুন Deposit/Spend এন্ট্রি</button>';

@@ -40,6 +40,46 @@ function wfa_register_lead_cpt() {
 add_action( 'init', 'wfa_register_lead_cpt' );
 
 /**
+ * Red notification count on the "Academy Leads" admin menu — counts
+ * leads that haven't been opened on their edit screen yet. Opening a
+ * lead (wfa_render_detail_box) marks it seen, so the count drops.
+ */
+function wfa_count_unseen_leads() {
+	$query = new WP_Query(
+		array(
+			'post_type'      => 'wfa_lead',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => false,
+			'meta_query'     => array(
+				array(
+					'key'     => '_wfa_seen',
+					'compare' => 'NOT EXISTS',
+				),
+			),
+		)
+	);
+	return $query->found_posts;
+}
+
+function wfa_lead_add_menu_badge() {
+	$count = wfa_count_unseen_leads();
+	if ( $count < 1 ) {
+		return;
+	}
+
+	global $menu;
+	foreach ( $menu as $index => $item ) {
+		if ( isset( $item[2] ) && 'edit.php?post_type=wfa_lead' === $item[2] ) {
+			$menu[ $index ][0] .= ' <span class="update-plugins count-' . intval( $count ) . '"><span class="plugin-count">' . intval( $count ) . '</span></span>';
+			break;
+		}
+	}
+}
+add_action( 'admin_menu', 'wfa_lead_add_menu_badge', 999 );
+
+/**
  * The fields collected by the Academy Counseling form.
  */
 function wfa_lead_fields() {
@@ -137,6 +177,8 @@ function wfa_register_detail_box() {
 add_action( 'add_meta_boxes_wfa_lead', 'wfa_register_detail_box' );
 
 function wfa_render_detail_box( $post ) {
+	update_post_meta( $post->ID, '_wfa_seen', '1' );
+
 	echo '<table class="widefat striped"><tbody>';
 	foreach ( wfa_lead_fields() as $key => $label ) {
 		$value = get_post_meta( $post->ID, $key, true );
