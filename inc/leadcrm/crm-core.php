@@ -23,6 +23,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'WFA_CRM_DB_VERSION', '1.1' );
 define( 'WFA_CRM_CAP', 'wfa_access_crm' );
 
+/**
+ * These two used to live in the now-removed WF Simple Accounts
+ * module; Lead CRM's Admission/Commission display called into them,
+ * so they're kept here instead — Lead CRM no longer depends on any
+ * other module's files existing.
+ */
+if ( ! function_exists( 'wfa_accounts_money' ) ) {
+	function wfa_accounts_money( $amount ) {
+		return '৳' . number_format( (float) $amount, 2 );
+	}
+}
+if ( ! function_exists( 'wfa_accounts_payment_methods' ) ) {
+	function wfa_accounts_payment_methods() {
+		return array( 'Cash', 'Bank', 'Mobile Banking (bKash/Nagad)', 'Other' );
+	}
+}
+
 function wfa_crm_leads_table() {
 	global $wpdb;
 	return $wpdb->prefix . 'wfa_crm_leads';
