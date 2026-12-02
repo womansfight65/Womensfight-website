@@ -13,7 +13,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WFA_OA_AD_DB_VERSION', '1.1' );
+define( 'WFA_OA_AD_DB_VERSION', '1.2' );
+
+/**
+ * Formats an ad-ledger amount with its own currency's symbol — ৳ for
+ * BDT (the usual taka money() helper), $ for USD. Ad spend is often
+ * paid to Facebook/Google in USD, so entries need to say which.
+ */
+function wfa_oa_format_ad_amount( $amount, $currency = 'BDT' ) {
+	if ( 'USD' === $currency ) {
+		return '$' . number_format_i18n( (float) $amount, 2 );
+	}
+	return wfa_oa_format_money( $amount );
+}
 
 function wfa_oa_ad_ledger_table() {
 	global $wpdb;
@@ -37,6 +49,7 @@ function wfa_oa_ad_maybe_upgrade_db() {
 			ads_post_link VARCHAR(255) NOT NULL DEFAULT '',
 			entry_type VARCHAR(10) NOT NULL DEFAULT 'deposit',
 			amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+			currency VARCHAR(5) NOT NULL DEFAULT 'BDT',
 			entry_date DATE NOT NULL,
 			note VARCHAR(255) NOT NULL DEFAULT '',
 			created_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -76,8 +89,10 @@ function wfa_oa_get_ad_ledger_summary( $search = '' ) {
 	}
 
 	$sql = "SELECT t1.owner_label,
-			SUM(CASE WHEN t1.entry_type = 'deposit' THEN t1.amount ELSE 0 END) AS total_deposit,
-			SUM(CASE WHEN t1.entry_type = 'spend' THEN t1.amount ELSE 0 END) AS total_spend,
+			SUM(CASE WHEN t1.entry_type = 'deposit' AND t1.currency = 'BDT' THEN t1.amount ELSE 0 END) AS total_deposit,
+			SUM(CASE WHEN t1.entry_type = 'spend' AND t1.currency = 'BDT' THEN t1.amount ELSE 0 END) AS total_spend,
+			SUM(CASE WHEN t1.entry_type = 'deposit' AND t1.currency = 'USD' THEN t1.amount ELSE 0 END) AS total_deposit_usd,
+			SUM(CASE WHEN t1.entry_type = 'spend' AND t1.currency = 'USD' THEN t1.amount ELSE 0 END) AS total_spend_usd,
 			(SELECT t2.mobile FROM {$table} t2 WHERE t2.owner_label = t1.owner_label AND t2.mobile != '' ORDER BY t2.id DESC LIMIT 1) AS mobile,
 			(SELECT t3.ads_post_link FROM {$table} t3 WHERE t3.owner_label = t1.owner_label AND t3.ads_post_link != '' ORDER BY t3.id DESC LIMIT 1) AS ads_post_link
 		FROM {$table} t1
@@ -95,8 +110,10 @@ function wfa_oa_get_ad_owner_summary_row( $owner_label ) {
 	return $wpdb->get_row(
 		$wpdb->prepare(
 			"SELECT t1.owner_label,
-				SUM(CASE WHEN t1.entry_type = 'deposit' THEN t1.amount ELSE 0 END) AS total_deposit,
-				SUM(CASE WHEN t1.entry_type = 'spend' THEN t1.amount ELSE 0 END) AS total_spend,
+				SUM(CASE WHEN t1.entry_type = 'deposit' AND t1.currency = 'BDT' THEN t1.amount ELSE 0 END) AS total_deposit,
+				SUM(CASE WHEN t1.entry_type = 'spend' AND t1.currency = 'BDT' THEN t1.amount ELSE 0 END) AS total_spend,
+				SUM(CASE WHEN t1.entry_type = 'deposit' AND t1.currency = 'USD' THEN t1.amount ELSE 0 END) AS total_deposit_usd,
+				SUM(CASE WHEN t1.entry_type = 'spend' AND t1.currency = 'USD' THEN t1.amount ELSE 0 END) AS total_spend_usd,
 				(SELECT t2.mobile FROM {$table} t2 WHERE t2.owner_label = t1.owner_label AND t2.mobile != '' ORDER BY t2.id DESC LIMIT 1) AS mobile,
 				(SELECT t3.ads_post_link FROM {$table} t3 WHERE t3.owner_label = t1.owner_label AND t3.ads_post_link != '' ORDER BY t3.id DESC LIMIT 1) AS ads_post_link
 			FROM {$table} t1
@@ -111,6 +128,43 @@ function wfa_oa_get_ad_ledger_entry( $entry_id ) {
 	global $wpdb;
 	$table = wfa_oa_ad_ledger_table();
 	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $entry_id ) );
+}
+
+/**
+ * Month-by-month USD spend for one year — answers "এই বছর মাস ধরে কত
+ * ডলার খরচ হয়েছে", separate from the BDT ledger entirely since the
+ * two currencies can't be added together.
+ */
+function wfa_oa_get_ad_usd_monthly_breakdown( $year ) {
+	global $wpdb;
+	$table = wfa_oa_ad_ledger_table();
+
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT MONTH(entry_date) AS m, SUM(amount) AS total
+			FROM {$table}
+			WHERE entry_type = 'spend' AND currency = 'USD' AND YEAR(entry_date) = %d
+			GROUP BY MONTH(entry_date)",
+			$year
+		)
+	);
+
+	$by_month = array_fill( 1, 12, 0.0 );
+	foreach ( $rows as $r ) {
+		$by_month[ (int) $r->m ] = (float) $r->total;
+	}
+	return $by_month;
+}
+
+function wfa_oa_get_ad_usd_year_total( $year ) {
+	global $wpdb;
+	$table = wfa_oa_ad_ledger_table();
+	return (float) $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT SUM(amount) FROM {$table} WHERE entry_type = 'spend' AND currency = 'USD' AND YEAR(entry_date) = %d",
+			$year
+		)
+	);
 }
 
 /**
@@ -135,8 +189,10 @@ function wfa_oa_ad_owner_suggestions() {
  * Rendering
  * ------------------------------------------------------------------- */
 
-function wfa_oa_render_ad_ledger_section( $open = false, $search = '' ) {
+function wfa_oa_render_ad_ledger_section( $open = false, $search = '', $usd_year = '' ) {
 	$summary = wfa_oa_get_ad_ledger_summary( $search );
+	$years   = wfa_oa_available_years();
+	$usd_year = $usd_year && in_array( (int) $usd_year, $years, true ) ? (int) $usd_year : (int) current_time( 'Y' );
 
 	echo '<details class="oa-drawer-section" style="margin-bottom:24px;" id="oa-ad-ledger-section"' . ( $open ? ' open' : '' ) . '>';
 	echo '<summary class="oa-ad-summary">Ad বাজেট হিসাব — Deposit ও Daily Cost (ক্লিক করে খুলুন/বন্ধ করুন)</summary>';
@@ -157,6 +213,32 @@ function wfa_oa_render_ad_ledger_section( $open = false, $search = '' ) {
 	echo '<div class="oa-card oa-card-profit"><span>মোট Ad প্রফিট (ডিপোজিট − খরচ)</span><b style="color:' . ( $total_ad_profit < 0 ? '#ff5c5c' : '#2ecf85' ) . ';">' . wfa_oa_format_money( $total_ad_profit ) . '</b></div>';
 	echo '</div>';
 
+	/* $ (USD) রিপোর্ট — এড স্পেন্ড অনেক সময় ডলারে হয় বলে এটা BDT হিসাব
+	   থেকে সম্পূর্ণ আলাদা, কোনো টোটালে যোগ হয় না। */
+	$usd_months     = wfa_oa_get_ad_usd_monthly_breakdown( $usd_year );
+	$usd_year_total = array_sum( $usd_months );
+	$usd_this_month = ( (int) $usd_year === (int) current_time( 'Y' ) ) ? $usd_months[ (int) current_time( 'n' ) ] : 0.0;
+	$bn_months      = array( 1 => 'জানুয়ারি', 2 => 'ফেব্রুয়ারি', 3 => 'মার্চ', 4 => 'এপ্রিল', 5 => 'মে', 6 => 'জুন', 7 => 'জুলাই', 8 => 'আগস্ট', 9 => 'সেপ্টেম্বর', 10 => 'অক্টোবর', 11 => 'নভেম্বর', 12 => 'ডিসেম্বর' );
+
+	echo '<div class="oa-drawer-section" style="margin-bottom:16px;">';
+	echo '<h3>$ (USD) খরচ রিপোর্ট — মাসিক ও বাৎসরিক</h3>';
+	echo '<p class="oa-hint">এড স্পেন্ড ডলারে হলে এন্ট্রি ফর্মে Currency &ldquo;$ USD&rdquo; বেছে নিন — এই রিপোর্ট শুধু সেই এন্ট্রিগুলোর যোগফল, BDT হিসাবের সাথে মেশে না।</p>';
+	echo '<div class="oa-grid2" style="margin-bottom:10px;"><select id="oa-ad-usd-year">';
+	foreach ( $years as $y ) {
+		echo '<option value="' . esc_attr( $y ) . '"' . selected( $usd_year, $y, false ) . '>' . esc_html( $y ) . '</option>';
+	}
+	echo '</select><div></div></div>';
+	echo '<div class="oa-cards" style="margin-bottom:12px;">';
+	echo '<div class="oa-card oa-card-expense"><span>এই মাসে $ খরচ</span><b>$' . number_format_i18n( $usd_this_month, 2 ) . '</b></div>';
+	echo '<div class="oa-card oa-card-expense"><span>' . esc_html( $usd_year ) . ' সালে মোট $ খরচ</span><b>$' . number_format_i18n( $usd_year_total, 2 ) . '</b></div>';
+	echo '</div>';
+	echo '<div class="oa-table-wrap"><table class="oa-table" style="min-width:0;"><thead><tr><th>মাস</th><th>$ খরচ</th></tr></thead><tbody>';
+	foreach ( $bn_months as $num => $label ) {
+		echo '<tr><td>' . esc_html( $label ) . '</td><td>$' . number_format_i18n( $usd_months[ $num ], 2 ) . '</td></tr>';
+	}
+	echo '</tbody></table></div>';
+	echo '</div>';
+
 	echo '<div class="oa-filters" style="margin-bottom:14px;"><input type="text" id="oa-ad-search" placeholder="নাম বা মোবাইল দিয়ে খুঁজুন" value="' . esc_attr( $search ) . '"></div>';
 
 	echo '<button type="button" class="btn btn-primary" id="oa-new-ad-entry" style="margin-bottom:16px;">+ নতুন Deposit/Spend এন্ট্রি</button>';
@@ -170,8 +252,16 @@ function wfa_oa_render_ad_ledger_section( $open = false, $search = '' ) {
 			echo '<td>' . esc_html( $owner ? $owner : '(উল্লেখ নেই)' ) . '</td>';
 			echo '<td>' . esc_html( $row->mobile ? $row->mobile : '—' ) . '</td>';
 			echo '<td>' . ( $row->ads_post_link ? '<a href="' . esc_url( $row->ads_post_link ) . '" target="_blank" rel="noopener">লিংক</a>' : '—' ) . '</td>';
-			echo '<td>' . wfa_oa_format_money( $row->total_deposit ) . '</td>';
-			echo '<td>' . wfa_oa_format_money( $row->total_spend ) . '</td>';
+			echo '<td>' . wfa_oa_format_money( $row->total_deposit );
+			if ( (float) $row->total_deposit_usd > 0 ) {
+				echo '<br><span class="oa-hint">+ $' . number_format_i18n( $row->total_deposit_usd, 2 ) . '</span>';
+			}
+			echo '</td>';
+			echo '<td>' . wfa_oa_format_money( $row->total_spend );
+			if ( (float) $row->total_spend_usd > 0 ) {
+				echo '<br><span class="oa-hint">+ $' . number_format_i18n( $row->total_spend_usd, 2 ) . '</span>';
+			}
+			echo '</td>';
 			if ( $balance < 0 ) {
 				echo '<td class="oa-profit-neg">বকেয়া ' . wfa_oa_format_money( abs( $balance ) ) . '</td>';
 			} else {
@@ -212,8 +302,16 @@ function wfa_oa_render_ad_owner_history( $owner_label ) {
 	if ( $row ) {
 		$balance = round( (float) $row->total_deposit - (float) $row->total_spend, 2 );
 		echo '<div class="oa-profit-box" style="grid-template-columns:repeat(3,1fr);">';
-		echo '<div><span>মোট Deposit</span><b>' . wfa_oa_format_money( $row->total_deposit ) . '</b></div>';
-		echo '<div><span>মোট খরচ</span><b>' . wfa_oa_format_money( $row->total_spend ) . '</b></div>';
+		echo '<div><span>মোট Deposit</span><b>' . wfa_oa_format_money( $row->total_deposit ) . '</b>';
+		if ( (float) $row->total_deposit_usd > 0 ) {
+			echo '<span class="oa-hint">+ $' . number_format_i18n( $row->total_deposit_usd, 2 ) . '</span>';
+		}
+		echo '</div>';
+		echo '<div><span>মোট খরচ</span><b>' . wfa_oa_format_money( $row->total_spend ) . '</b>';
+		if ( (float) $row->total_spend_usd > 0 ) {
+			echo '<span class="oa-hint">+ $' . number_format_i18n( $row->total_spend_usd, 2 ) . '</span>';
+		}
+		echo '</div>';
 		if ( $balance < 0 ) {
 			echo '<div><span>বকেয়া</span><b style="color:#ff5c5c;">' . wfa_oa_format_money( abs( $balance ) ) . '</b></div>';
 		} else {
@@ -240,7 +338,7 @@ function wfa_oa_render_ad_owner_history( $owner_label ) {
 			echo '<tr>';
 			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border);">' . esc_html( $e->entry_date ) . '</td>';
 			echo '<td class="' . esc_attr( $type_class ) . '" style="padding:6px 0; border-bottom:1px solid var(--border);">' . esc_html( $type_label ) . '</td>';
-			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border);">' . wfa_oa_format_money( $e->amount ) . '</td>';
+			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border);">' . wfa_oa_format_ad_amount( $e->amount, $e->currency ) . '</td>';
 			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border);">' . esc_html( $e->note ? $e->note : '—' ) . '</td>';
 			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border); white-space:nowrap;">';
 			echo '<button type="button" class="btn btn-ghost oa-edit-ad-entry" data-entry-id="' . esc_attr( $e->id ) . '">এডিট</button> ';
@@ -268,6 +366,7 @@ function wfa_oa_render_ad_entry_fields( $prefill = null, $lock_owner = false, $e
 	$mobile     = $prefill ? $prefill->mobile : '';
 	$link       = $prefill ? $prefill->ads_post_link : '';
 	$entry_type = ( $prefill && ! empty( $prefill->entry_type ) ) ? $prefill->entry_type : 'deposit';
+	$currency   = ( $prefill && ! empty( $prefill->currency ) ) ? $prefill->currency : 'BDT';
 	$amount     = ( $prefill && isset( $prefill->amount ) && '' !== $prefill->amount ) ? $prefill->amount : '';
 	$entry_date = ( $prefill && ! empty( $prefill->entry_date ) ) ? $prefill->entry_date : current_time( 'Y-m-d' );
 	$note       = ( $prefill && isset( $prefill->note ) ) ? $prefill->note : '';
@@ -299,8 +398,14 @@ function wfa_oa_render_ad_entry_fields( $prefill = null, $lock_owner = false, $e
 	echo '<option value="deposit"' . selected( $entry_type, 'deposit', false ) . '>Deposit (জমা)</option>';
 	echo '<option value="spend"' . selected( $entry_type, 'spend', false ) . '>Spend (খরচ)</option>';
 	echo '</select></div>';
-	echo '<div><label>পরিমাণ</label><input type="number" step="0.01" min="0" name="amount" value="' . esc_attr( $amount ) . '" required></div>';
 	echo '<div><label>তারিখ</label><input type="date" name="entry_date" value="' . esc_attr( $entry_date ) . '" required></div>';
+	echo '</div>';
+	echo '<div class="oa-grid2">';
+	echo '<div><label>Currency</label><select name="currency">';
+	echo '<option value="BDT"' . selected( $currency, 'BDT', false ) . '>৳ Taka (BDT)</option>';
+	echo '<option value="USD"' . selected( $currency, 'USD', false ) . '>$ Dollar (USD)</option>';
+	echo '</select></div>';
+	echo '<div><label>পরিমাণ</label><input type="number" step="0.01" min="0" name="amount" value="' . esc_attr( $amount ) . '" required></div>';
 	echo '</div>';
 	echo '<div><label>নোট (ঐচ্ছিক)</label><input type="text" name="note" value="' . esc_attr( $note ) . '" placeholder="যেমন: Facebook Ads, ২৫ নভেম্বর ক্যাম্পেইন"></div>';
 	echo '<button type="submit" class="btn btn-primary">' . ( $entry_id ? 'আপডেট করুন' : 'এন্ট্রি যোগ করুন' ) . '</button>';
@@ -346,9 +451,10 @@ add_action( 'wp_ajax_wfa_oa_get_owner_history', 'wfa_oa_ajax_get_owner_history' 
 
 function wfa_oa_ajax_search_ad_ledger() {
 	wfa_oa_ajax_guard();
-	$search = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
+	$search   = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
+	$usd_year = isset( $_POST['usd_year'] ) ? absint( $_POST['usd_year'] ) : '';
 	ob_start();
-	wfa_oa_render_ad_ledger_section( true, $search );
+	wfa_oa_render_ad_ledger_section( true, $search, $usd_year );
 	wp_send_json_success( array( 'html' => ob_get_clean() ) );
 }
 add_action( 'wp_ajax_wfa_oa_search_ad_ledger', 'wfa_oa_ajax_search_ad_ledger' );
@@ -361,6 +467,7 @@ function wfa_oa_ajax_add_ad_entry() {
 	$mobile        = isset( $_POST['mobile'] ) ? sanitize_text_field( wp_unslash( $_POST['mobile'] ) ) : '';
 	$ads_post_link = isset( $_POST['ads_post_link'] ) ? esc_url_raw( wp_unslash( $_POST['ads_post_link'] ) ) : '';
 	$entry_type    = isset( $_POST['entry_type'] ) && 'spend' === $_POST['entry_type'] ? 'spend' : 'deposit';
+	$currency      = isset( $_POST['currency'] ) && 'USD' === $_POST['currency'] ? 'USD' : 'BDT';
 	$amount        = isset( $_POST['amount'] ) ? round( (float) $_POST['amount'], 2 ) : 0;
 	$entry_date    = ! empty( $_POST['entry_date'] ) ? sanitize_text_field( wp_unslash( $_POST['entry_date'] ) ) : current_time( 'Y-m-d' );
 	$note          = isset( $_POST['note'] ) ? sanitize_text_field( wp_unslash( $_POST['note'] ) ) : '';
@@ -377,12 +484,13 @@ function wfa_oa_ajax_add_ad_entry() {
 			'ads_post_link' => $ads_post_link,
 			'entry_type'    => $entry_type,
 			'amount'        => $amount,
+			'currency'      => $currency,
 			'entry_date'    => $entry_date,
 			'note'          => $note,
 			'created_by'    => get_current_user_id(),
 			'created_at'    => current_time( 'mysql' ),
 		),
-		array( '%s', '%s', '%s', '%s', '%f', '%s', '%s', '%d', '%s' )
+		array( '%s', '%s', '%s', '%s', '%f', '%s', '%s', '%s', '%d', '%s' )
 	);
 
 	ob_start();
@@ -417,6 +525,7 @@ function wfa_oa_ajax_update_ad_entry() {
 	$mobile        = isset( $_POST['mobile'] ) ? sanitize_text_field( wp_unslash( $_POST['mobile'] ) ) : '';
 	$ads_post_link = isset( $_POST['ads_post_link'] ) ? esc_url_raw( wp_unslash( $_POST['ads_post_link'] ) ) : '';
 	$entry_type    = isset( $_POST['entry_type'] ) && 'spend' === $_POST['entry_type'] ? 'spend' : 'deposit';
+	$currency      = isset( $_POST['currency'] ) && 'USD' === $_POST['currency'] ? 'USD' : 'BDT';
 	$amount        = isset( $_POST['amount'] ) ? round( (float) $_POST['amount'], 2 ) : 0;
 	$entry_date    = ! empty( $_POST['entry_date'] ) ? sanitize_text_field( wp_unslash( $_POST['entry_date'] ) ) : current_time( 'Y-m-d' );
 	$note          = isset( $_POST['note'] ) ? sanitize_text_field( wp_unslash( $_POST['note'] ) ) : '';
@@ -433,11 +542,12 @@ function wfa_oa_ajax_update_ad_entry() {
 			'ads_post_link' => $ads_post_link,
 			'entry_type'    => $entry_type,
 			'amount'        => $amount,
+			'currency'      => $currency,
 			'entry_date'    => $entry_date,
 			'note'          => $note,
 		),
 		array( 'id' => $entry_id ),
-		array( '%s', '%s', '%s', '%s', '%f', '%s', '%s' ),
+		array( '%s', '%s', '%s', '%s', '%f', '%s', '%s', '%s' ),
 		array( '%d' )
 	);
 

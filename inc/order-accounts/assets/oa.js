@@ -77,15 +77,25 @@
 		}
 	}
 
+	function adLedgerFilters() {
+		var searchEl = document.getElementById('oa-ad-search');
+		var usdYearEl = document.getElementById('oa-ad-usd-year');
+		return {
+			search: searchEl ? searchEl.value : '',
+			usd_year: usdYearEl ? usdYearEl.value : ''
+		};
+	}
+
+	function refreshAdLedger(keepSearchFocus) {
+		post('wfa_oa_search_ad_ledger', adLedgerFilters()).then(function (res) {
+			if (res.success) { refreshAdLedgerRegion(res.data.html, keepSearchFocus); }
+		});
+	}
+
 	var adSearchTimer;
 	function debouncedAdSearch() {
 		clearTimeout(adSearchTimer);
-		adSearchTimer = setTimeout(function () {
-			var searchEl = document.getElementById('oa-ad-search');
-			post('wfa_oa_search_ad_ledger', { search: searchEl ? searchEl.value : '' }).then(function (res) {
-				if (res.success) { refreshAdLedgerRegion(res.data.html, true); }
-			});
-		}, 350);
+		adSearchTimer = setTimeout(function () { refreshAdLedger(true); }, 350);
 	}
 
 	function openDrawerWithHtml(html) {
@@ -233,6 +243,9 @@
 		document.addEventListener('change', function (e) {
 			if (e.target.classList.contains('oa-category-select')) {
 				toggleCategoryCustom(e.target.closest('.oa-drawer-inner'));
+			}
+			if (e.target.id === 'oa-ad-usd-year') {
+				refreshAdLedger(false);
 			}
 		});
 
