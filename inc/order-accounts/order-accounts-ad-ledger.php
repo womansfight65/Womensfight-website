@@ -242,7 +242,8 @@ function wfa_oa_render_ad_owner_history( $owner_label ) {
 			echo '<td class="' . esc_attr( $type_class ) . '" style="padding:6px 0; border-bottom:1px solid var(--border);">' . esc_html( $type_label ) . '</td>';
 			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border);">' . wfa_oa_format_money( $e->amount ) . '</td>';
 			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border);">' . esc_html( $e->note ? $e->note : '—' ) . '</td>';
-			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border);">';
+			echo '<td style="padding:6px 0; border-bottom:1px solid var(--border); white-space:nowrap;">';
+			echo '<button type="button" class="btn btn-ghost oa-edit-ad-entry" data-entry-id="' . esc_attr( $e->id ) . '">এডিট</button> ';
 			if ( current_user_can( 'manage_options' ) ) {
 				echo '<button type="button" class="btn wfa-danger oa-delete-ad-entry" data-entry-id="' . esc_attr( $e->id ) . '">ডিলিট</button>';
 			}
@@ -261,13 +262,21 @@ function wfa_oa_render_ad_owner_history( $owner_label ) {
  * owner's View drawer (there, pre-filled and read-only on the name so
  * every entry logged from that drawer lands on the right client).
  */
-function wfa_oa_render_ad_entry_fields( $prefill = null, $lock_owner = false ) {
-	$owners = wfa_oa_ad_owner_suggestions();
-	$owner  = $prefill ? $prefill->owner_label : '';
-	$mobile = $prefill ? $prefill->mobile : '';
-	$link   = $prefill ? $prefill->ads_post_link : '';
+function wfa_oa_render_ad_entry_fields( $prefill = null, $lock_owner = false, $entry_id = 0 ) {
+	$owners     = wfa_oa_ad_owner_suggestions();
+	$owner      = $prefill ? $prefill->owner_label : '';
+	$mobile     = $prefill ? $prefill->mobile : '';
+	$link       = $prefill ? $prefill->ads_post_link : '';
+	$entry_type = ( $prefill && ! empty( $prefill->entry_type ) ) ? $prefill->entry_type : 'deposit';
+	$amount     = ( $prefill && isset( $prefill->amount ) && '' !== $prefill->amount ) ? $prefill->amount : '';
+	$entry_date = ( $prefill && ! empty( $prefill->entry_date ) ) ? $prefill->entry_date : current_time( 'Y-m-d' );
+	$note       = ( $prefill && isset( $prefill->note ) ) ? $prefill->note : '';
+	$form_id    = $entry_id ? 'oa-ad-entry-edit-form' : 'oa-ad-entry-form';
 
-	echo '<form class="oa-inline-form" id="oa-ad-entry-form">';
+	echo '<form class="oa-inline-form" id="' . esc_attr( $form_id ) . '">';
+	if ( $entry_id ) {
+		echo '<input type="hidden" name="entry_id" value="' . esc_attr( $entry_id ) . '">';
+	}
 	echo '<div class="oa-grid2">';
 	if ( $lock_owner ) {
 		echo '<div><label>কার জন্য</label><input type="text" value="' . esc_attr( $owner ) . '" disabled>';
@@ -286,12 +295,15 @@ function wfa_oa_render_ad_entry_fields( $prefill = null, $lock_owner = false ) {
 	}
 	echo '<div><label>Ads Post Link (ঐচ্ছিক)</label><input type="url" name="ads_post_link" value="' . esc_attr( $link ) . '" placeholder="https://facebook.com/..."></div>';
 	echo '<div class="oa-grid2">';
-	echo '<div><label>ধরন</label><select name="entry_type"><option value="deposit">Deposit (জমা)</option><option value="spend">Spend (খরচ)</option></select></div>';
-	echo '<div><label>পরিমাণ</label><input type="number" step="0.01" min="0" name="amount" required></div>';
-	echo '<div><label>তারিখ</label><input type="date" name="entry_date" value="' . esc_attr( current_time( 'Y-m-d' ) ) . '" required></div>';
+	echo '<div><label>ধরন</label><select name="entry_type">';
+	echo '<option value="deposit"' . selected( $entry_type, 'deposit', false ) . '>Deposit (জমা)</option>';
+	echo '<option value="spend"' . selected( $entry_type, 'spend', false ) . '>Spend (খরচ)</option>';
+	echo '</select></div>';
+	echo '<div><label>পরিমাণ</label><input type="number" step="0.01" min="0" name="amount" value="' . esc_attr( $amount ) . '" required></div>';
+	echo '<div><label>তারিখ</label><input type="date" name="entry_date" value="' . esc_attr( $entry_date ) . '" required></div>';
 	echo '</div>';
-	echo '<div><label>নোট (ঐচ্ছিক)</label><input type="text" name="note" placeholder="যেমন: Facebook Ads, ২৫ নভেম্বর ক্যাম্পেইন"></div>';
-	echo '<button type="submit" class="btn btn-primary">এন্ট্রি যোগ করুন</button>';
+	echo '<div><label>নোট (ঐচ্ছিক)</label><input type="text" name="note" value="' . esc_attr( $note ) . '" placeholder="যেমন: Facebook Ads, ২৫ নভেম্বর ক্যাম্পেইন"></div>';
+	echo '<button type="submit" class="btn btn-primary">' . ( $entry_id ? 'আপডেট করুন' : 'এন্ট্রি যোগ করুন' ) . '</button>';
 	echo '</form>';
 }
 
@@ -300,6 +312,14 @@ function wfa_oa_render_ad_entry_form( $prefill = null ) {
 	echo '<div class="oa-drawer-head"><h2>নতুন Ad Deposit/Spend এন্ট্রি</h2></div>';
 	echo '<div class="oa-drawer-section">';
 	wfa_oa_render_ad_entry_fields( $prefill );
+	echo '</div></div>';
+}
+
+function wfa_oa_render_ad_entry_edit_form( $entry ) {
+	echo '<div class="oa-drawer-inner">';
+	echo '<div class="oa-drawer-head"><h2>এন্ট্রি এডিট করুন</h2></div>';
+	echo '<div class="oa-drawer-section">';
+	wfa_oa_render_ad_entry_fields( $entry, false, $entry->id );
 	echo '</div></div>';
 }
 
@@ -370,6 +390,62 @@ function wfa_oa_ajax_add_ad_entry() {
 	wp_send_json_success( array( 'html' => ob_get_clean() ) );
 }
 add_action( 'wp_ajax_wfa_oa_add_ad_entry', 'wfa_oa_ajax_add_ad_entry' );
+
+function wfa_oa_ajax_get_ad_entry_edit_form() {
+	wfa_oa_ajax_guard();
+	$entry_id = isset( $_POST['entry_id'] ) ? absint( $_POST['entry_id'] ) : 0;
+	$entry    = $entry_id ? wfa_oa_get_ad_ledger_entry( $entry_id ) : null;
+	if ( ! $entry ) {
+		wp_send_json_error( array( 'message' => 'এন্ট্রি খুঁজে পাওয়া যায়নি।' ) );
+	}
+	ob_start();
+	wfa_oa_render_ad_entry_edit_form( $entry );
+	wp_send_json_success( array( 'html' => ob_get_clean() ) );
+}
+add_action( 'wp_ajax_wfa_oa_get_ad_entry_edit_form', 'wfa_oa_ajax_get_ad_entry_edit_form' );
+
+function wfa_oa_ajax_update_ad_entry() {
+	wfa_oa_ajax_guard();
+	global $wpdb;
+
+	$entry_id = isset( $_POST['entry_id'] ) ? absint( $_POST['entry_id'] ) : 0;
+	if ( ! $entry_id || ! wfa_oa_get_ad_ledger_entry( $entry_id ) ) {
+		wp_send_json_error( array( 'message' => 'এন্ট্রি খুঁজে পাওয়া যায়নি।' ) );
+	}
+
+	$owner_label   = isset( $_POST['owner_label'] ) ? sanitize_text_field( wp_unslash( $_POST['owner_label'] ) ) : '';
+	$mobile        = isset( $_POST['mobile'] ) ? sanitize_text_field( wp_unslash( $_POST['mobile'] ) ) : '';
+	$ads_post_link = isset( $_POST['ads_post_link'] ) ? esc_url_raw( wp_unslash( $_POST['ads_post_link'] ) ) : '';
+	$entry_type    = isset( $_POST['entry_type'] ) && 'spend' === $_POST['entry_type'] ? 'spend' : 'deposit';
+	$amount        = isset( $_POST['amount'] ) ? round( (float) $_POST['amount'], 2 ) : 0;
+	$entry_date    = ! empty( $_POST['entry_date'] ) ? sanitize_text_field( wp_unslash( $_POST['entry_date'] ) ) : current_time( 'Y-m-d' );
+	$note          = isset( $_POST['note'] ) ? sanitize_text_field( wp_unslash( $_POST['note'] ) ) : '';
+
+	if ( '' === $owner_label || $amount <= 0 ) {
+		wp_send_json_error( array( 'message' => 'কার জন্য এবং পরিমাণ আবশ্যক।' ) );
+	}
+
+	$wpdb->update(
+		wfa_oa_ad_ledger_table(),
+		array(
+			'owner_label'   => $owner_label,
+			'mobile'        => $mobile,
+			'ads_post_link' => $ads_post_link,
+			'entry_type'    => $entry_type,
+			'amount'        => $amount,
+			'entry_date'    => $entry_date,
+			'note'          => $note,
+		),
+		array( 'id' => $entry_id ),
+		array( '%s', '%s', '%s', '%s', '%f', '%s', '%s' ),
+		array( '%d' )
+	);
+
+	ob_start();
+	wfa_oa_render_ad_ledger_section( true );
+	wp_send_json_success( array( 'html' => ob_get_clean() ) );
+}
+add_action( 'wp_ajax_wfa_oa_update_ad_entry', 'wfa_oa_ajax_update_ad_entry' );
 
 function wfa_oa_ajax_delete_ad_entry() {
 	wfa_oa_ajax_guard();

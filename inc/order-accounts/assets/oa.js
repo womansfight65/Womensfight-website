@@ -187,6 +187,12 @@
 					if (res.success) { openDrawerWithHtml(res.data.html); }
 				});
 			}
+			if (e.target.classList.contains('oa-edit-ad-entry')) {
+				post('wfa_oa_get_ad_entry_edit_form', { entry_id: e.target.getAttribute('data-entry-id') }).then(function (res) {
+					if (res.success) { openDrawerWithHtml(res.data.html); }
+					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
+				});
+			}
 			if (e.target.classList.contains('oa-delete-ad-entry')) {
 				var delEntryId = e.target.getAttribute('data-entry-id');
 				if (!window.confirm('এই এন্ট্রি মুছে যাবে, নিশ্চিত?')) { return; }
@@ -257,6 +263,14 @@
 			if (form.id === 'oa-ad-entry-form') {
 				e.preventDefault();
 				post('wfa_oa_add_ad_entry', formToObject(form)).then(function (res) {
+					if (res.success) { closeDrawer(); refreshAdLedgerRegion(res.data.html); }
+					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
+				});
+			}
+
+			if (form.id === 'oa-ad-entry-edit-form') {
+				e.preventDefault();
+				post('wfa_oa_update_ad_entry', formToObject(form)).then(function (res) {
 					if (res.success) { closeDrawer(); refreshAdLedgerRegion(res.data.html); }
 					else { alert(res.data && res.data.message ? res.data.message : 'সমস্যা হয়েছে।'); }
 				});
