@@ -370,6 +370,12 @@ function womensfight_home_image_tokens() {
 		'##PF_IMG_BRAND_IDENTITY##'  => esc_url( womensfight_asset_url( 'portfolio-brand-identity.webp' ) ),
 		'##PF_IMG_LANDING_PAGE##'    => esc_url( womensfight_asset_url( 'portfolio-landing-page.webp' ) ),
 		'##PF_IMG_ANIMATION##'       => esc_url( womensfight_asset_url( 'portfolio-animation.webp' ) ),
+		'##WHY_ICON_GROWTH_TEAM##'   => esc_url( womensfight_asset_url( 'why-icon-growth-team.webp' ) ),
+		'##WHY_ICON_STRATEGY##'      => esc_url( womensfight_asset_url( 'why-icon-strategy.webp' ) ),
+		'##WHY_ICON_SOLUTIONS##'     => esc_url( womensfight_asset_url( 'why-icon-solutions.webp' ) ),
+		'##WHY_ICON_PLANNING##'      => esc_url( womensfight_asset_url( 'why-icon-planning.webp' ) ),
+		'##WHY_ICON_AI##'            => esc_url( womensfight_asset_url( 'why-icon-ai.webp' ) ),
+		'##WHY_ICON_MONITORING##'    => esc_url( womensfight_asset_url( 'why-icon-monitoring.webp' ) ),
 	);
 }
 

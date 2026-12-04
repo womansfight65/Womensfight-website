@@ -18,6 +18,9 @@ return <<<'HTML'
 .wfh-features .muted-note{font-size:.78rem; color:var(--ink-faint); margin-top:16px;}
 @media (max-width:820px){.wfh-package{grid-template-columns:1fr;}}
 
+.wfh-feat-ico{background:none; box-shadow:none; padding:0; overflow:hidden;}
+.wfh-feat-ico img{width:100%; height:100%; object-fit:cover; display:block; border-radius:12px;}
+
 .wfh-kit{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:40px; display:grid; grid-template-columns:.85fr 1.15fr; gap:36px; align-items:center;}
 .wfh-kit-visual{border-radius:var(--radius-md); box-shadow:var(--glow-pink); overflow:hidden; line-height:0;}
 .wfh-kit-visual img{width:100%; height:100%; object-fit:cover; display:block; border-radius:var(--radius-md);}
@@ -187,12 +190,12 @@ return <<<'HTML'
       <p>একটি ডিজাইন কিংবা একটি ভিডিও তৈরি করেই আমাদের দায়িত্ব শেষ নয়। আপনার ব্যবসাকে একটি প্রফেশনাল ব্র্যান্ড হিসেবে গড়ে তুলতে আমরা পরিকল্পিতভাবে কাজ করি।</p>
     </div>
     <div class="feat-grid">
-      <div class="feat"><div class="ico sm"><svg><use href="#i-users"/></svg></div><h3>Dedicated Growth Team</h3></div>
-      <div class="feat"><div class="ico sm"><svg><use href="#i-route"/></svg></div><h3>Strategy-Based Execution</h3></div>
-      <div class="feat"><div class="ico sm"><svg><use href="#i-layers"/></svg></div><h3>Complete Business Solutions</h3></div>
-      <div class="feat"><div class="ico sm"><svg><use href="#i-target"/></svg></div><h3>Customized Business Planning</h3></div>
-      <div class="feat"><div class="ico sm"><svg><use href="#i-bulb"/></svg></div><h3>AI-Powered Solutions</h3></div>
-      <div class="feat"><div class="ico sm"><svg><use href="#i-chart"/></svg></div><h3>Regular Performance Monitoring</h3></div>
+      <div class="feat"><div class="ico sm wfh-feat-ico"><img src="##WHY_ICON_GROWTH_TEAM##" alt="" width="42" height="42"></div><h3>Dedicated Growth Team</h3></div>
+      <div class="feat"><div class="ico sm wfh-feat-ico"><img src="##WHY_ICON_STRATEGY##" alt="" width="42" height="42"></div><h3>Strategy-Based Execution</h3></div>
+      <div class="feat"><div class="ico sm wfh-feat-ico"><img src="##WHY_ICON_SOLUTIONS##" alt="" width="42" height="42"></div><h3>Complete Business Solutions</h3></div>
+      <div class="feat"><div class="ico sm wfh-feat-ico"><img src="##WHY_ICON_PLANNING##" alt="" width="42" height="42"></div><h3>Customized Business Planning</h3></div>
+      <div class="feat"><div class="ico sm wfh-feat-ico"><img src="##WHY_ICON_AI##" alt="" width="42" height="42"></div><h3>AI-Powered Solutions</h3></div>
+      <div class="feat"><div class="ico sm wfh-feat-ico"><img src="##WHY_ICON_MONITORING##" alt="" width="42" height="42"></div><h3>Regular Performance Monitoring</h3></div>
     </div>
   </div>
 </section>
