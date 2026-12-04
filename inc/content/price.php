@@ -2,7 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 return <<<'HTML'
 <section class="tight wrap" style="padding-top:16px; padding-bottom:0;">
-  <div class="cta-band">
+  <div class="cta-band" style="background-image:linear-gradient(120deg, rgba(10,8,23,.93) 10%, rgba(10,8,23,.6) 55%, rgba(10,8,23,.9) 100%), url('##CTA_HANDSHAKE_IMG##'); background-size:cover; background-position:center;">
     <div>
       <div class="ico" style="background:rgba(255,255,255,.18); box-shadow:none; margin-bottom:14px;"><svg><use href="#i-target"/></svg></div>
       <span class="eyebrow" style="color:#fff;">সীমিত সুযোগ — মাত্র ১০০ জন উদ্যোক্তার জন্য</span>

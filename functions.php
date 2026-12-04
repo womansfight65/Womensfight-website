@@ -363,9 +363,10 @@ function womensfight_menu_structure() {
  * ------------------------------------------------------------------- */
 function womensfight_install_pages_and_menu() {
 
-	$slug_to_id = array();
-	$logo_icon  = esc_url( get_template_directory_uri() . '/assets/img/logo-icon.png' );
-	$hero_img   = esc_url( womensfight_asset_url( 'hero-team.webp' ) );
+	$slug_to_id   = array();
+	$logo_icon    = esc_url( get_template_directory_uri() . '/assets/img/logo-icon.png' );
+	$hero_img     = esc_url( womensfight_asset_url( 'hero-team.webp' ) );
+	$cta_handshake_img = esc_url( womensfight_asset_url( 'cta-handshake.webp' ) );
 
 	foreach ( womensfight_page_definitions() as $slug => $title ) {
 		$existing = get_page_by_path( $slug );
@@ -448,6 +449,7 @@ function womensfight_install_pages_and_menu() {
 		$new_content = str_replace( '##LOGO_ICON##', $logo_icon, $new_content );
 		$new_content = str_replace( '##HERO_IMG##', $hero_img, $new_content );
 		$new_content = str_replace( '##HERO_SRCSET##', womensfight_hero_srcset(), $new_content );
+		$new_content = str_replace( '##CTA_HANDSHAKE_IMG##', $cta_handshake_img, $new_content );
 
 		if ( $new_content !== $content ) {
 			wp_update_post(
@@ -646,9 +648,10 @@ function womensfight_sync_one_page( $slug ) {
 	}
 	$slug_to_id[ $slug ] = $id;
 
-	$logo_icon   = esc_url( get_template_directory_uri() . '/assets/img/logo-icon.png' );
-	$hero_img    = esc_url( womensfight_asset_url( 'hero-team.webp' ) );
-	$new_content = preg_replace_callback(
+	$logo_icon         = esc_url( get_template_directory_uri() . '/assets/img/logo-icon.png' );
+	$hero_img          = esc_url( womensfight_asset_url( 'hero-team.webp' ) );
+	$cta_handshake_img = esc_url( womensfight_asset_url( 'cta-handshake.webp' ) );
+	$new_content       = preg_replace_callback(
 		'/##LINK:([a-z0-9-]+)##/',
 		function ( $m ) use ( $slug_to_id ) {
 			return isset( $slug_to_id[ $m[1] ] ) ? esc_url( get_permalink( $slug_to_id[ $m[1] ] ) ) : '#';
@@ -658,6 +661,7 @@ function womensfight_sync_one_page( $slug ) {
 	$new_content = str_replace( '##LOGO_ICON##', $logo_icon, $new_content );
 	$new_content = str_replace( '##HERO_IMG##', $hero_img, $new_content );
 	$new_content = str_replace( '##HERO_SRCSET##', womensfight_hero_srcset(), $new_content );
+	$new_content = str_replace( '##CTA_HANDSHAKE_IMG##', $cta_handshake_img, $new_content );
 
 	wp_update_post(
 		array(
