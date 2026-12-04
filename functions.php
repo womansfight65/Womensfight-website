@@ -367,6 +367,7 @@ function womensfight_install_pages_and_menu() {
 	$logo_icon    = esc_url( get_template_directory_uri() . '/assets/img/logo-icon.png' );
 	$hero_img     = esc_url( womensfight_asset_url( 'hero-team.webp' ) );
 	$cta_handshake_img = esc_url( womensfight_asset_url( 'cta-handshake.webp' ) );
+	$business_kit_book_img = esc_url( womensfight_asset_url( 'business-kit-book.webp' ) );
 
 	foreach ( womensfight_page_definitions() as $slug => $title ) {
 		$existing = get_page_by_path( $slug );
@@ -450,6 +451,7 @@ function womensfight_install_pages_and_menu() {
 		$new_content = str_replace( '##HERO_IMG##', $hero_img, $new_content );
 		$new_content = str_replace( '##HERO_SRCSET##', womensfight_hero_srcset(), $new_content );
 		$new_content = str_replace( '##CTA_HANDSHAKE_IMG##', $cta_handshake_img, $new_content );
+		$new_content = str_replace( '##BUSINESS_KIT_BOOK_IMG##', $business_kit_book_img, $new_content );
 
 		if ( $new_content !== $content ) {
 			wp_update_post(
@@ -651,6 +653,7 @@ function womensfight_sync_one_page( $slug ) {
 	$logo_icon         = esc_url( get_template_directory_uri() . '/assets/img/logo-icon.png' );
 	$hero_img          = esc_url( womensfight_asset_url( 'hero-team.webp' ) );
 	$cta_handshake_img = esc_url( womensfight_asset_url( 'cta-handshake.webp' ) );
+	$business_kit_book_img = esc_url( womensfight_asset_url( 'business-kit-book.webp' ) );
 	$new_content       = preg_replace_callback(
 		'/##LINK:([a-z0-9-]+)##/',
 		function ( $m ) use ( $slug_to_id ) {
@@ -662,6 +665,7 @@ function womensfight_sync_one_page( $slug ) {
 	$new_content = str_replace( '##HERO_IMG##', $hero_img, $new_content );
 	$new_content = str_replace( '##HERO_SRCSET##', womensfight_hero_srcset(), $new_content );
 	$new_content = str_replace( '##CTA_HANDSHAKE_IMG##', $cta_handshake_img, $new_content );
+	$new_content = str_replace( '##BUSINESS_KIT_BOOK_IMG##', $business_kit_book_img, $new_content );
 
 	wp_update_post(
 		array(

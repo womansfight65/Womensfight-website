@@ -19,10 +19,8 @@ return <<<'HTML'
 @media (max-width:820px){.wfh-package{grid-template-columns:1fr;}}
 
 .wfh-kit{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:40px; display:grid; grid-template-columns:.85fr 1.15fr; gap:36px; align-items:center;}
-.wfh-kit-visual{background:var(--grad); border-radius:var(--radius-md); padding:40px 26px; text-align:center; box-shadow:var(--glow-pink);}
-.wfh-kit-visual .ico{width:56px; height:56px; margin:0 auto 16px; background:rgba(255,255,255,.2); box-shadow:none;}
-.wfh-kit-visual h4{color:#fff; font-size:1.25rem; font-weight:700;}
-.wfh-kit-visual span{color:rgba(255,255,255,.85); font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; display:block; margin-top:8px;}
+.wfh-kit-visual{border-radius:var(--radius-md); box-shadow:var(--glow-pink); overflow:hidden; line-height:0;}
+.wfh-kit-visual img{width:100%; height:100%; object-fit:cover; display:block; border-radius:var(--radius-md);}
 .wfh-kit-content ul{list-style:none; padding:0; margin:18px 0 0; display:flex; flex-direction:column; gap:11px;}
 .wfh-kit-content li{display:flex; gap:10px; align-items:flex-start; font-size:.88rem; color:var(--ink-soft);}
 .wfh-kit-content li svg{width:18px; height:18px; stroke:var(--blue-light); fill:none; stroke-width:2; flex:none; margin-top:2px;}
@@ -218,9 +216,7 @@ return <<<'HTML'
   </div>
   <div class="wfh-kit">
     <div class="wfh-kit-visual">
-      <div class="ico sm"><svg><use href="#i-gift"/></svg></div>
-      <h4>Business Operating System</h4>
-      <span>Entrepreneur Resources</span>
+      <img src="##BUSINESS_KIT_BOOK_IMG##" alt="Women's Fight Business Operating System" loading="lazy" decoding="async">
     </div>
     <div class="wfh-kit-content">
       <span class="eyebrow">BUSINESS KIT — ফ্রি</span>
