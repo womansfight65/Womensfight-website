@@ -130,61 +130,6 @@ return <<<'HTML'
 </section>
 
 <section class="tight wrap">
-  <div class="section-head">
-    <span class="eyebrow">সার্ভিস ও টুলস</span>
-    <h2>আপনার ব্যবসার প্রতিটি প্রয়োজন, একটি নির্ভরযোগ্য ঠিকানায়।</h2>
-    <p>আমরা শুধু কাজ সম্পন্ন করি না, প্রতিটি সার্ভিসকে আপনার ব্যবসার লক্ষ্য অনুযায়ী পরিকল্পিতভাবে উপস্থাপন করি।</p>
-  </div>
-  <div class="svc-grid">
-    <a class="svc-card" href="##LINK:digital-marketing##">
-      <h3>ডিজিটাল মার্কেটিং</h3>
-      <p>পরিকল্পিত মার্কেটিংয়ের মাধ্যমে সম্ভাব্য কাস্টমারের কাছে পৌঁছে যান।</p>
-      <span class="go">বিস্তারিত দেখুন →</span>
-    </a>
-    <a class="svc-card" href="##LINK:website-development##">
-      <h3>ওয়েবসাইট ডেভেলপমেন্ট</h3>
-      <p>আপনার ব্যবসার জন্য তৈরি করুন একটি নির্ভরযোগ্য ডিজিটাল ঠিকানা।</p>
-      <span class="go">বিস্তারিত দেখুন →</span>
-    </a>
-    <a class="svc-card" href="##LINK:landing-page##">
-      <h3>ল্যান্ডিং পেজ</h3>
-      <p>ক্যাম্পেইন বা প্রোডাক্ট লঞ্চ থেকে বেশি কনভার্সন আদায় করুন নির্দিষ্ট-লক্ষ্য পেজ দিয়ে।</p>
-      <span class="go">বিস্তারিত দেখুন →</span>
-    </a>
-    <a class="svc-card" href="##LINK:video-production##">
-      <h3>ভিডিও প্রোডাকশন</h3>
-      <p>আকর্ষণীয় ভিডিওর মাধ্যমে আপনার ব্যবসার গল্প পৌঁছে দিন সঠিক মানুষের কাছে।</p>
-      <span class="go">বিস্তারিত দেখুন →</span>
-    </a>
-    <a class="svc-card" href="##LINK:smm-service##">
-      <h3>সোশ্যাল মিডিয়া ম্যানেজমেন্ট</h3>
-      <p>পরিকল্পিত কনটেন্ট ও নিয়মিত পরিচালনার মাধ্যমে তৈরি করুন শক্তিশালী অনলাইন উপস্থিতি।</p>
-      <span class="go">বিস্তারিত দেখুন →</span>
-    </a>
-    <a class="svc-card" href="##LINK:auto-motion##">
-      <h3>বিজনেস অটোমেশন</h3>
-      <p>স্মার্ট প্রযুক্তির মাধ্যমে ব্যবসার কাজ করুন আরও সহজ ও পরিকল্পিত।</p>
-      <span class="go">বিস্তারিত দেখুন →</span>
-    </a>
-    <a class="svc-card" href="##LINK:ai-agency##">
-      <h3>AI Agency</h3>
-      <p>চ্যাটবট, কনটেন্ট টুল ও AI-চালিত মার্কেটিং অটোমেশন।</p>
-      <span class="go">বিস্তারিত দেখুন →</span>
-    </a>
-    <a class="svc-card" href="##LINK:ai-agent##">
-      <h3>AI Agent</h3>
-      <p>লোকেশন অনুযায়ী সম্ভাব্য অ্যাড অডিয়েন্স বিনামূল্যে হিসাব করুন।</p>
-      <span class="go">এখনই হিসাব করুন →</span>
-    </a>
-    <a class="svc-card" href="##LINK:product##">
-      <h3>প্রোডাক্ট</h3>
-      <p>আমাদের নিজস্ব SaaS প্রোডাক্ট লাইনআপ দেখুন।</p>
-      <span class="go">বিস্তারিত দেখুন →</span>
-    </a>
-  </div>
-</section>
-
-<section class="tight wrap">
   <div class="section-head center">
     <span class="eyebrow">পোর্টফোলিও</span>
     <h2>প্রতিশ্রুতিতে নয়, আমাদের কাজেই আমাদের পরিচয়।</h2>
