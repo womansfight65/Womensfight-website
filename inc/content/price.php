@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 return <<<'HTML'
-<section class="tight wrap" style="padding-top:40px;">
+<section class="tight wrap" style="padding-top:16px; padding-bottom:0;">
   <div class="cta-band">
     <div>
       <div class="ico" style="background:rgba(255,255,255,.18); box-shadow:none; margin-bottom:14px;"><svg><use href="#i-target"/></svg></div>
@@ -17,7 +17,7 @@ return <<<'HTML'
   </div>
 </section>
 
-<section class="tight wrap">
+<section class="tight wrap" style="padding-top:28px;">
   <div class="pkg-grid" style="grid-template-columns:repeat(2,1fr); max-width:760px; margin:0 auto;">
     <div class="pkg feat-pkg">
       <span class="pkg-badge">জনপ্রিয়</span>
