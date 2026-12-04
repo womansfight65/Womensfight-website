@@ -92,10 +92,30 @@ return <<<'HTML'
   <div class="stat-row" style="max-width:760px; margin:36px auto 0;">
     <div><b>০</b><span>হিডেন কস্ট</span></div>
     <div><b>নির্দিষ্ট</b><span>দায়বদ্ধ টিম</span></div>
-    <div><b>ফলাফল-ভিত্তিক</b><span>পেমেন্ট মডেল</span></div>
+    <div><b>মাসিক</b><span>বিলিং মডেল</span></div>
     <div><b>১০০%</b><span>স্বচ্ছ রিপোর্টিং</span></div>
   </div>
 
+</section>
+
+<section class="tight wrap">
+  <div class="section-head"><span class="eyebrow">প্যাকেজের প্রকৃত মূল্য</span><h2>আলাদাভাবে নিলে এই সার্ভিসগুলোর খরচ যত হতো</h2><p>নিচের প্রতিটি সার্ভিস আলাদাভাবে নিলে বাজারে সাধারণত যে খরচ পড়ে, তার একটি ধারণা — যাতে আমাদের প্যাকেজের সুবিধা সহজে বোঝা যায়।</p></div>
+  <div class="pkg" style="max-width:640px; margin:0 auto;">
+    <h3 style="font-size:1rem;">মাসিক সার্ভিস (আলাদাভাবে নিলে)</h3>
+    <ul>
+      <li><svg><use href="#i-check"/></svg>Facebook Ads Marketing ম্যানেজমেন্ট — <strong>৳১০,০০০</strong> / মাস</li>
+      <li><svg><use href="#i-check"/></svg>সম্পূর্ণ সোশ্যাল মিডিয়া ম্যানেজমেন্ট — <strong>৳১২,০০০</strong> / মাস</li>
+    </ul>
+    <h3 style="font-size:1rem; margin-top:14px;">একবারের কাজ (আলাদাভাবে নিলে)</h3>
+    <ul>
+      <li><svg><use href="#i-check"/></svg>একটি ওয়েবসাইট তৈরি — আনুমানিক <strong>৳২০,০০০</strong></li>
+      <li><svg><use href="#i-check"/></svg>একটি ল্যান্ডিং পেজ তৈরি — আনুমানিক <strong>৳৫,০০০</strong></li>
+      <li><svg><use href="#i-check"/></svg>Google Business Profile সেটআপ — আনুমানিক <strong>৳৩,০০০</strong></li>
+      <li><svg><use href="#i-check"/></svg>Facebook পেজ অপ্টিমাইজেশন — আনুমানিক <strong>৳২,০০০</strong></li>
+      <li><svg><use href="#i-check"/></svg>ব্যানার/পোস্টার গ্রাফিক্স ডিজাইন — আনুমানিক <strong>৳৫,০০০</strong></li>
+    </ul>
+    <p style="margin-top:16px; font-size:.9rem; color:var(--ink-faint);">মাসিক সার্ভিস আলাদাভাবে নিলে প্রতি মাসে আনুমানিক <strong style="color:var(--pink-light);">৳২২,০০০</strong>, আর একবারের কাজগুলো একসাথে আনুমানিক <strong style="color:var(--pink-light);">৳৩৫,০০০</strong> খরচ হতে পারে — অথচ আমাদের Growth Partnership প্যাকেজে এই সবকিছু একসাথে পাচ্ছেন মাত্র <strong style="color:var(--blue-light);">৳৫,৯৯৯/মাস</strong> থেকে শুরু করে।</p>
+  </div>
 </section>
 
 <div id="wf-growth-reg"></div>
