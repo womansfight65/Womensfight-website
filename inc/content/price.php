@@ -36,6 +36,23 @@ return <<<'HTML'
         <li><svg><use href="#i-check"/></svg><strong>Business Kit ফ্রি</strong></li>
       </ul>
       <button type="button" class="btn btn-primary btn-block" onclick="wfOpenGrowthReg('Growth Partnership — ৳৫,৯৯৯/মাস');">এই প্যাকেজে রেজিস্ট্রেশন করুন</button>
+      <div class="faq" style="margin-top:14px;">
+        <details>
+          <summary>প্যাকেজ সম্পর্কে বিস্তারিত ও ব্যবসায়িক উপকারিতা</summary>
+          <p><strong>এই প্যাকেজে যা যা থাকছে:</strong></p>
+          <ul style="list-style:disc; padding-left:18px; margin:8px 0 14px; display:block;">
+            <li style="display:list-item;">সম্পূর্ণ রেডি ওয়েবসাইট — লঞ্চের জন্য প্রস্তুত, একদম ফ্রি (আলাদা কোনো ডেভেলপমেন্ট খরচ নেই)</li>
+            <li style="display:list-item;">নির্দিষ্ট অফার/ক্যাম্পেইন প্রমোট করার জন্য একটি প্রফেশনাল ল্যান্ডিং পেজ</li>
+            <li style="display:list-item;">সম্পূর্ণ ডিজিটাল মার্কেটিং — কনটেন্ট প্ল্যানিং, ক্যাম্পেইন সেটআপ ও মনিটরিং</li>
+            <li style="display:list-item;">সম্পূর্ণ সোশ্যাল মিডিয়া ম্যানেজমেন্ট</li>
+            <li style="display:list-item;">মাসিক পারফরম্যান্স মনিটরিং</li>
+            <li style="display:list-item;">Paid Ads চালাতে চাইলে আলাদা সার্ভিস চার্জ নেই — শুধু Ads-এর নিজস্ব খরচ বহন করতে হবে</li>
+            <li style="display:list-item;">Business Kit সম্পূর্ণ ফ্রি</li>
+          </ul>
+          <p><strong>আপনার ব্যবসার জন্য উপকার:</strong></p>
+          <p>আলাদাভাবে ওয়েবসাইট ডেভেলপার, মার্কেটার বা সোশ্যাল মিডিয়া ম্যানেজার নিয়োগ না দিয়েই একটি সম্পূর্ণ টিম পাচ্ছেন — ফলে নিয়োগ, বেতন ও সমন্বয়ের ঝামেলা ছাড়াই শুধু নিজের ব্যবসায় মনোযোগ দিতে পারবেন। ওয়েবসাইট ও মার্কেটিং একই টিমের আওতায় থাকায় কাজ সমন্বিতভাবে এগোয় এবং যোগাযোগের ঝামেলা কম হয়।</p>
+        </details>
+      </div>
     </div>
     <div class="pkg">
       <div class="ico sm"><svg><use href="#i-bolt"/></svg></div>
@@ -53,6 +70,23 @@ return <<<'HTML'
         <li><svg><use href="#i-check"/></svg>ভিডিও বিজ্ঞাপন (সীমিত সংখ্যক)</li>
       </ul>
       <button type="button" class="btn btn-ghost btn-block" onclick="wfOpenGrowthReg('Growth Partnership — ৳২,৯৯৯/মাস');">এই প্যাকেজে রেজিস্ট্রেশন করুন</button>
+      <div class="faq" style="margin-top:14px;">
+        <details>
+          <summary>প্যাকেজ সম্পর্কে বিস্তারিত ও ব্যবসায়িক উপকারিতা</summary>
+          <p><strong>এই প্যাকেজে যা যা থাকছে:</strong></p>
+          <ul style="list-style:disc; padding-left:18px; margin:8px 0 14px; display:block;">
+            <li style="display:list-item;">সম্পূর্ণ সোশ্যাল মিডিয়া ম্যানেজমেন্ট (Facebook/Instagram পেজ পরিচালনা)</li>
+            <li style="display:list-item;">Google Business Profile ম্যানেজমেন্ট</li>
+            <li style="display:list-item;">Facebook Analysis — পেজের পারফরম্যান্স পর্যালোচনা</li>
+            <li style="display:list-item;">Problem Solution — পেজ/মার্কেটিং সংক্রান্ত সমস্যার সমাধান পরামর্শ</li>
+            <li style="display:list-item;">নিয়মিত অর্গানিক কনটেন্ট তৈরি</li>
+            <li style="display:list-item;">বিজনেস ডেভেলপমেন্ট সাপোর্ট</li>
+            <li style="display:list-item;">সীমিত সংখ্যক গ্রাফিক্স ডিজাইন ও ভিডিও বিজ্ঞাপন</li>
+          </ul>
+          <p><strong>আপনার ব্যবসার জন্য উপকার:</strong></p>
+          <p>এই প্যাকেজ তাদের জন্য উপযুক্ত যাদের আলাদা ওয়েবসাইটের প্রয়োজন নেই, কিন্তু সোশ্যাল মিডিয়ায় নিয়মিত ও প্রফেশনাল উপস্থিতি দরকার। আলাদা সোশ্যাল মিডিয়া ম্যানেজার নিয়োগ না দিয়েই নিয়মিত কনটেন্ট, পেজ অপ্টিমাইজেশন ও বেসিক সমস্যার সমাধান পাবেন, যাতে অনলাইনে আপনার ব্র্যান্ডের উপস্থিতি ধারাবাহিক ও প্রফেশনাল থাকে।</p>
+        </details>
+      </div>
     </div>
   </div>
   <div class="stat-row" style="max-width:760px; margin:36px auto 0;">
