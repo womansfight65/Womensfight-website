@@ -99,7 +99,7 @@ return <<<'HTML'
 </section>
 
 <section class="tight wrap">
-  <div class="section-head"><span class="eyebrow">প্যাকেজের প্রকৃত মূল্য</span><h2>আলাদাভাবে নিলে খরচ যত হতো</h2><p>আলাদাভাবে নিলে যে খরচ পড়ত, তার একটি ধারণা।</p></div>
+  <div class="section-head center"><span class="eyebrow">প্যাকেজের প্রকৃত মূল্য</span><h2>আলাদাভাবে নিলে খরচ যত হতো</h2><p>আলাদাভাবে নিলে যে খরচ পড়ত, তার একটি ধারণা।</p></div>
   <div class="feat-grid">
     <div><div>Facebook Ads Marketing <span style="opacity:.6; font-size:.82rem;">(মাসিক)</span></div><div style="margin-top:4px;"><strong style="color:var(--pink-light);">৳১০,০০০</strong></div></div>
     <div><div>সম্পূর্ণ সোশ্যাল মিডিয়া ম্যানেজমেন্ট <span style="opacity:.6; font-size:.82rem;">(মাসিক)</span></div><div style="margin-top:4px;"><strong style="color:var(--pink-light);">৳১২,০০০</strong></div></div>
