@@ -50,7 +50,8 @@ return <<<'HTML'
 .wfh-course-tile h4{font-size:.98rem; font-weight:700;}
 @media (max-width:720px){.wfh-course-grid{grid-template-columns:1fr;}}
 
-.wfh-final{text-align:center; max-width:640px; margin:0 auto;}
+.wfh-final-wrap{position:relative; text-align:center; border-radius:var(--radius-lg); padding:56px 24px; overflow:hidden; background:radial-gradient(ellipse at 50% 120%, rgba(154,31,174,.35), transparent 65%), var(--bg-2);}
+.wfh-final{position:relative; z-index:1; text-align:center; max-width:640px; margin:0 auto;}
 .wfh-contact-details{margin-top:18px; font-size:.92rem; color:var(--ink-soft); display:none;}
 .wfh-contact-details.is-open{display:block;}
 .wfh-contact-details a{color:var(--blue-light); font-weight:700;}
@@ -222,13 +223,16 @@ return <<<'HTML'
 </section>
 
 <section class="tight wrap">
-  <div class="wfh-final">
-    <h2>আপনার ব্যবসার পরবর্তী অধ্যায় শুরু হোক আমাদের সঙ্গে।</h2>
-    <p style="margin-top:14px;">নতুন ব্যবসা শুরু করতে চান অথবা বর্তমান ব্যবসাকে একটি শক্তিশালী ব্র্যান্ড হিসেবে গড়ে তুলতে চান? আপনার প্রয়োজন অনুযায়ী সঠিক পরিকল্পনা নিয়ে Women's Fight রয়েছে আপনার পাশে।</p>
-    <button type="button" class="btn btn-primary" id="wfhCtaBtn" style="margin-top:20px;">আজই আমাদের সঙ্গে কথা বলুন ↗</button>
-    <div class="wfh-contact-details" id="wfhCtaDetails">
-      Call / WhatsApp: <a href="tel:+8801748133740">+880 1748-133740</a><br>
-      <a href="##LINK:contact##">যোগাযোগ ফর্ম পূরণ করুন →</a>
+  <div class="wfh-final-wrap">
+    <div class="wfh-final">
+      <span class="eyebrow">LET&rsquo;S GROW TOGETHER</span>
+      <h2 style="margin-top:12px;">আপনার ব্যবসার পরবর্তী অধ্যায় <span class="grad-text">শুরু হোক আমাদের সঙ্গে।</span></h2>
+      <p style="margin-top:14px;">নতুন ব্যবসা শুরু করতে চান অথবা বর্তমান ব্যবসাকে একটি শক্তিশালী ব্র্যান্ড হিসেবে গড়ে তুলতে চান? আপনার প্রয়োজন অনুযায়ী সঠিক পরিকল্পনা নিয়ে Women's Fight রয়েছে আপনার পাশে।</p>
+      <button type="button" class="btn btn-primary" id="wfhCtaBtn" style="margin-top:20px;">আজই আমাদের সঙ্গে কথা বলুন ↗</button>
+      <div class="wfh-contact-details" id="wfhCtaDetails">
+        Call / WhatsApp: <a href="tel:+8801748133740">+880 1748-133740</a><br>
+        <a href="##LINK:contact##">যোগাযোগ ফর্ম পূরণ করুন →</a>
+      </div>
     </div>
   </div>
 </section>
