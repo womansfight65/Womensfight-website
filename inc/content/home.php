@@ -15,7 +15,7 @@ return <<<'HTML'
 .wfh-features{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:11px;}
 .wfh-features li{display:flex; gap:10px; align-items:flex-start; font-size:.88rem; color:var(--ink-soft);}
 .wfh-features li svg{width:18px; height:18px; stroke:var(--blue-light); fill:none; stroke-width:2; flex:none; margin-top:2px;}
-.wfh-features .muted-note{font-size:.78rem; color:var(--ink-faint); margin-top:4px;}
+.wfh-features .muted-note{font-size:.78rem; color:var(--ink-faint); margin-top:16px;}
 @media (max-width:820px){.wfh-package{grid-template-columns:1fr;}}
 
 .wfh-kit{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:40px; display:grid; grid-template-columns:.85fr 1.15fr; gap:36px; align-items:center;}
@@ -103,9 +103,8 @@ return <<<'HTML'
 
 <section class="tight wrap">
   <div class="section-head center">
-    <span class="eyebrow">সীমিত সুযোগ — মাত্র ১০০ জন উদ্যোক্তার জন্য</span>
-    <h2>একটি পূর্ণাঙ্গ গ্রোথ টিম, আপনার ব্যবসার জন্য।</h2>
-    <p>ডিজাইনার, ভিডিও এডিটর, ওয়েব ডেভেলপার ও ডিজিটাল মার্কেটার আলাদাভাবে নিয়োগ না করেই একটি সমন্বিত টিমের মাধ্যমে আপনার ব্যবসার ডিজিটাল কার্যক্রম পরিচালনা করুন।</p>
+    <span class="eyebrow">YOUR COMPLETE GROWTH TEAM</span>
+    <h2>স্টাফ নিয়োগ না করেই পান <span class="grad-text">একটি পূর্ণাঙ্গ গ্রোথ টিম।</span></h2>
   </div>
   <div class="wfh-package">
     <div>
@@ -113,21 +112,22 @@ return <<<'HTML'
       <h3>আপনার ব্যবসা। আমাদের পরিকল্পনা।</h3>
       <div class="price">৳৫,৯৯৯ <span>/ মাস</span></div>
       <p style="color:var(--ink-soft); font-size:.92rem;">ওয়েবসাইট থেকে মার্কেটিং — সম্পূর্ণ সমাধান একসাথে।</p>
-      <a class="btn btn-primary" href="##LINK:price##" style="margin-top:18px; display:inline-block;">প্যাকেজ ও রেজিস্ট্রেশন দেখুন →</a>
+      <a class="btn btn-primary" href="##LINK:price##" style="margin-top:18px; display:inline-block;">গ্রোথ পার্টনার হতে চাই ↗</a>
     </div>
     <div>
       <ul class="wfh-features">
-        <li><svg><use href="#i-check"/></svg>ওয়েবসাইট তৈরি — লঞ্চের জন্য সম্পূর্ণ রেডি, একদম ফ্রি</li>
+        <li><svg><use href="#i-check"/></svg>লঞ্চ রেডি ওয়েবসাইট</li>
         <li><svg><use href="#i-check"/></svg>ল্যান্ডিং পেজ</li>
         <li><svg><use href="#i-check"/></svg>সম্পূর্ণ ডিজিটাল মার্কেটিং</li>
-        <li><svg><use href="#i-check"/></svg>সম্পূর্ণ সোশ্যাল মিডিয়া ম্যানেজমেন্ট</li>
-        <li><svg><use href="#i-check"/></svg>মাসিক মনিটরিং</li>
-        <li><svg><use href="#i-check"/></svg>Paid Ads চালালে আলাদা সার্ভিস চার্জ নেই</li>
+        <li><svg><use href="#i-check"/></svg>সোশ্যাল মিডিয়া ম্যানেজমেন্ট</li>
+        <li><svg><use href="#i-check"/></svg>মাসিক বিজনেস মনিটরিং</li>
+        <li><svg><use href="#i-check"/></svg>Paid Ads পরিচালনায় সার্ভিস চার্জ নেই</li>
         <li><svg><use href="#i-check"/></svg><strong>Business Kit ফ্রি</strong></li>
       </ul>
-      <p class="muted-note">ডোমেইন ও হোস্টিং এই প্যাকেজে অন্তর্ভুক্ত নয়। অন্যান্য বিদ্যমান প্যাকেজও Price পেজে অপরিবর্তিত আছে।</p>
+      <p class="muted-note">ডোমেইন, হোস্টিং ও Ads Cost অন্তর্ভুক্ত নয়।</p>
     </div>
   </div>
+  <p style="text-align:center; margin-top:16px; font-size:.82rem; color:var(--ink-faint);">অন্যান্য বিদ্যমান প্যাকেজও মূল ওয়েবসাইটে অপরিবর্তিত থাকবে।</p>
 </section>
 
 <section class="tight wrap">
