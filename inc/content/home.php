@@ -71,7 +71,7 @@ return <<<'HTML'
       </div>
       <div class="hero-stats">
         <div><b>৩৬০°</b><span>বিজনেস সলিউশন</span></div>
-        <div><b>AI Powered</b><span>স্মার্ট প্রযুক্তি</span></div>
+        <div><b>AI</b><span>স্মার্ট প্রযুক্তি</span></div>
         <div><b>Dedicated</b><span>গ্রোথ টিম</span></div>
         <div><b>০২</b><span>অফিস ব্রাঞ্চ</span></div>
       </div>
