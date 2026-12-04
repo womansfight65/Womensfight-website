@@ -32,8 +32,8 @@ return <<<'HTML'
 .wfh-work-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
 .wfh-work-tile{border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--surface); text-decoration:none; display:block; transition:transform .18s ease, border-color .18s ease;}
 .wfh-work-tile:hover{transform:translateY(-4px); border-color:var(--pink);}
-.wfh-work-thumb{height:150px; display:flex; align-items:center; justify-content:center; background:linear-gradient(140deg, rgba(154,31,174,.38), rgba(0,191,253,.28)); color:#fff;}
-.wfh-work-thumb svg{width:34px; height:34px; stroke:currentColor; fill:none; stroke-width:1.6;}
+.wfh-work-thumb{height:150px; overflow:hidden; background:linear-gradient(140deg, rgba(154,31,174,.38), rgba(0,191,253,.28));}
+.wfh-work-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
 .wfh-work-tile span{display:block; padding:14px 16px; font-size:.92rem; font-weight:700; color:var(--ink);}
 @media (max-width:720px){.wfh-work-grid{grid-template-columns:1fr 1fr;}}
 @media (max-width:460px){.wfh-work-grid{grid-template-columns:1fr;}}
@@ -197,12 +197,12 @@ return <<<'HTML'
     <button type="button" class="wfh-tab" data-cat="web">ওয়েব</button>
   </div>
   <div class="wfh-work-grid" id="wfhWorkGrid">
-    <a class="wfh-work-tile" data-cat="web" href="##LINK:portfolio##"><div class="wfh-work-thumb"><svg><use href="#i-code"/></svg></div><span>ওয়েব ডিজাইন</span></a>
-    <a class="wfh-work-tile" data-cat="design" href="##LINK:portfolio##"><div class="wfh-work-thumb"><svg><use href="#i-share"/></svg></div><span>সোশ্যাল ক্যাম্পেইন</span></a>
-    <a class="wfh-work-tile" data-cat="video" href="##LINK:portfolio##"><div class="wfh-work-thumb"><svg><use href="#i-film"/></svg></div><span>ভিডিও প্রোডাকশন</span></a>
-    <a class="wfh-work-tile" data-cat="design" href="##LINK:portfolio##"><div class="wfh-work-thumb"><svg><use href="#i-layers"/></svg></div><span>ব্র্যান্ড আইডেন্টিটি</span></a>
-    <a class="wfh-work-tile" data-cat="web" href="##LINK:portfolio##"><div class="wfh-work-thumb"><svg><use href="#i-cursor"/></svg></div><span>ল্যান্ডিং পেজ</span></a>
-    <a class="wfh-work-tile" data-cat="video" href="##LINK:portfolio##"><div class="wfh-work-thumb"><svg><use href="#i-mask"/></svg></div><span>অ্যানিমেশন</span></a>
+    <a class="wfh-work-tile" data-cat="web" href="##LINK:portfolio##"><div class="wfh-work-thumb"><img src="##PF_IMG_WEB_DESIGN##" alt="ওয়েব ডিজাইন" loading="lazy" decoding="async"></div><span>ওয়েব ডিজাইন</span></a>
+    <a class="wfh-work-tile" data-cat="design" href="##LINK:portfolio##"><div class="wfh-work-thumb"><img src="##PF_IMG_SOCIAL_CAMPAIGN##" alt="সোশ্যাল ক্যাম্পেইন" loading="lazy" decoding="async"></div><span>সোশ্যাল ক্যাম্পেইন</span></a>
+    <a class="wfh-work-tile" data-cat="video" href="##LINK:portfolio##"><div class="wfh-work-thumb"><img src="##PF_IMG_VIDEO_PRODUCTION##" alt="ভিডিও প্রোডাকশন" loading="lazy" decoding="async"></div><span>ভিডিও প্রোডাকশন</span></a>
+    <a class="wfh-work-tile" data-cat="design" href="##LINK:portfolio##"><div class="wfh-work-thumb"><img src="##PF_IMG_BRAND_IDENTITY##" alt="ব্র্যান্ড আইডেন্টিটি" loading="lazy" decoding="async"></div><span>ব্র্যান্ড আইডেন্টিটি</span></a>
+    <a class="wfh-work-tile" data-cat="web" href="##LINK:portfolio##"><div class="wfh-work-thumb"><img src="##PF_IMG_LANDING_PAGE##" alt="ল্যান্ডিং পেজ" loading="lazy" decoding="async"></div><span>ল্যান্ডিং পেজ</span></a>
+    <a class="wfh-work-tile" data-cat="video" href="##LINK:portfolio##"><div class="wfh-work-thumb"><img src="##PF_IMG_ANIMATION##" alt="অ্যানিমেশন" loading="lazy" decoding="async"></div><span>অ্যানিমেশন</span></a>
   </div>
   <p class="muted-note" style="text-align:center; margin-top:14px; font-size:.82rem; color:var(--ink-faint);">প্রিভিউ লেআউট — প্রকৃত ক্লায়েন্ট প্রজেক্ট যোগ হলে সম্পূর্ণ পোর্টফোলিওতে দেখা যাবে।</p>
   <div style="text-align:center; margin-top:18px;"><a class="btn btn-ghost" href="##LINK:portfolio##">সম্পূর্ণ পোর্টফোলিও দেখুন →</a></div>

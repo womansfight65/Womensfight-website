@@ -357,6 +357,22 @@ function womensfight_menu_structure() {
 	);
 }
 
+/**
+ * Image tokens used only inside the Home page's own content
+ * (inc/content/home.php) — the Portfolio teaser's real reference
+ * images, one per category tile.
+ */
+function womensfight_home_image_tokens() {
+	return array(
+		'##PF_IMG_WEB_DESIGN##'      => esc_url( womensfight_asset_url( 'portfolio-web-design.webp' ) ),
+		'##PF_IMG_SOCIAL_CAMPAIGN##' => esc_url( womensfight_asset_url( 'portfolio-social-campaign.webp' ) ),
+		'##PF_IMG_VIDEO_PRODUCTION##' => esc_url( womensfight_asset_url( 'portfolio-video-production.webp' ) ),
+		'##PF_IMG_BRAND_IDENTITY##'  => esc_url( womensfight_asset_url( 'portfolio-brand-identity.webp' ) ),
+		'##PF_IMG_LANDING_PAGE##'    => esc_url( womensfight_asset_url( 'portfolio-landing-page.webp' ) ),
+		'##PF_IMG_ANIMATION##'       => esc_url( womensfight_asset_url( 'portfolio-animation.webp' ) ),
+	);
+}
+
 /* ---------------------------------------------------------------------
  * One-time install: create the pages + menu + homepage setting.
  * Safe to run more than once — it skips anything that already exists.
@@ -368,6 +384,7 @@ function womensfight_install_pages_and_menu() {
 	$hero_img     = esc_url( womensfight_asset_url( 'hero-team.webp' ) );
 	$cta_handshake_img = esc_url( womensfight_asset_url( 'cta-handshake.webp' ) );
 	$business_kit_book_img = esc_url( womensfight_asset_url( 'business-kit-book.webp' ) );
+	$home_image_tokens = womensfight_home_image_tokens();
 
 	foreach ( womensfight_page_definitions() as $slug => $title ) {
 		$existing = get_page_by_path( $slug );
@@ -452,6 +469,7 @@ function womensfight_install_pages_and_menu() {
 		$new_content = str_replace( '##HERO_SRCSET##', womensfight_hero_srcset(), $new_content );
 		$new_content = str_replace( '##CTA_HANDSHAKE_IMG##', $cta_handshake_img, $new_content );
 		$new_content = str_replace( '##BUSINESS_KIT_BOOK_IMG##', $business_kit_book_img, $new_content );
+		$new_content = str_replace( array_keys( $home_image_tokens ), array_values( $home_image_tokens ), $new_content );
 
 		if ( $new_content !== $content ) {
 			wp_update_post(
@@ -654,6 +672,7 @@ function womensfight_sync_one_page( $slug ) {
 	$hero_img          = esc_url( womensfight_asset_url( 'hero-team.webp' ) );
 	$cta_handshake_img = esc_url( womensfight_asset_url( 'cta-handshake.webp' ) );
 	$business_kit_book_img = esc_url( womensfight_asset_url( 'business-kit-book.webp' ) );
+	$home_image_tokens = womensfight_home_image_tokens();
 	$new_content       = preg_replace_callback(
 		'/##LINK:([a-z0-9-]+)##/',
 		function ( $m ) use ( $slug_to_id ) {
@@ -666,6 +685,7 @@ function womensfight_sync_one_page( $slug ) {
 	$new_content = str_replace( '##HERO_SRCSET##', womensfight_hero_srcset(), $new_content );
 	$new_content = str_replace( '##CTA_HANDSHAKE_IMG##', $cta_handshake_img, $new_content );
 	$new_content = str_replace( '##BUSINESS_KIT_BOOK_IMG##', $business_kit_book_img, $new_content );
+	$new_content = str_replace( array_keys( $home_image_tokens ), array_values( $home_image_tokens ), $new_content );
 
 	wp_update_post(
 		array(
