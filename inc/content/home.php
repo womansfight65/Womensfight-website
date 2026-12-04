@@ -217,9 +217,9 @@ return <<<'HTML'
       <p>প্রযুক্তি ও ডিজিটাল দক্ষতা অর্জনের মাধ্যমে আত্মনির্ভরতার যাত্রা শুরু করুন Women's Fight Academy-এর সঙ্গে।</p>
     </div>
     <div class="wfh-course-grid">
-      <div class="wfh-course-tile"><div class="ico sm" style="margin:0 auto 12px;"><svg><use href="#i-form"/></svg></div><h4>Computer Operator Course</h4></div>
-      <div class="wfh-course-tile"><div class="ico sm" style="margin:0 auto 12px;"><svg><use href="#i-edit"/></svg></div><h4>Graphic Design</h4></div>
-      <div class="wfh-course-tile"><div class="ico sm" style="margin:0 auto 12px;"><svg><use href="#i-megaphone"/></svg></div><h4>Digital Marketing</h4></div>
+      <div class="wfh-course-tile"><div class="ico sm wfh-feat-ico" style="margin:0 auto 12px;"><img src="##WHY_ICON_SOLUTIONS##" alt="" width="42" height="42"></div><h4>Computer Operator Course</h4></div>
+      <div class="wfh-course-tile"><div class="ico sm wfh-feat-ico" style="margin:0 auto 12px;"><img src="##WHY_ICON_PLANNING##" alt="" width="42" height="42"></div><h4>Graphic Design</h4></div>
+      <div class="wfh-course-tile"><div class="ico sm wfh-feat-ico" style="margin:0 auto 12px;"><img src="##WHY_ICON_GROWTH_TEAM##" alt="" width="42" height="42"></div><h4>Digital Marketing</h4></div>
     </div>
     <div style="text-align:center; margin-top:24px;"><a class="btn btn-ghost" href="/womens-fight-academy/">Academy দেখুন →</a></div>
   </div>
