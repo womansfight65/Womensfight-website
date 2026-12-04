@@ -34,9 +34,9 @@ return <<<'HTML'
 .wfh-work-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
 .wfh-work-tile{border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--surface); text-decoration:none; display:block; transition:transform .18s ease, border-color .18s ease;}
 .wfh-work-tile:hover{transform:translateY(-4px); border-color:var(--pink);}
-.wfh-work-thumb{aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--surface-2),var(--bg-2)); color:var(--pink-light);}
+.wfh-work-thumb{height:150px; display:flex; align-items:center; justify-content:center; background:linear-gradient(140deg, rgba(154,31,174,.38), rgba(0,191,253,.28)); color:#fff;}
 .wfh-work-thumb svg{width:34px; height:34px; stroke:currentColor; fill:none; stroke-width:1.6;}
-.wfh-work-tile span{display:block; padding:12px 14px; font-size:.86rem; font-weight:700; color:var(--ink-soft);}
+.wfh-work-tile span{display:block; padding:14px 16px; font-size:.92rem; font-weight:700; color:var(--ink);}
 @media (max-width:720px){.wfh-work-grid{grid-template-columns:1fr 1fr;}}
 @media (max-width:460px){.wfh-work-grid{grid-template-columns:1fr;}}
 
