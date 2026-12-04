@@ -100,15 +100,15 @@ return <<<'HTML'
 
 <section class="tight wrap">
   <div class="section-head"><span class="eyebrow">প্যাকেজের প্রকৃত মূল্য</span><h2>আলাদাভাবে নিলে এই সার্ভিসগুলোর খরচ যত হতো</h2><p>নিচের প্রতিটি সার্ভিস আলাদাভাবে নিলে বাজারে সাধারণত যে খরচ পড়ে, তার একটি ধারণা — যাতে আমাদের প্যাকেজের সুবিধা সহজে বোঝা যায়।</p></div>
-  <div class="feat-grid">
-    <div class="feat"><div class="ico sm"><svg><use href="#i-target"/></svg></div><h3>Facebook Ads Marketing</h3><p>আনুমানিক <strong style="color:var(--pink-light);">৳১০,০০০</strong> / মাস</p></div>
-    <div class="feat"><div class="ico sm"><svg><use href="#i-share"/></svg></div><h3>সম্পূর্ণ সোশ্যাল মিডিয়া ম্যানেজমেন্ট</h3><p>আনুমানিক <strong style="color:var(--pink-light);">৳১২,০০০</strong> / মাস</p></div>
-    <div class="feat"><div class="ico sm"><svg><use href="#i-code"/></svg></div><h3>ওয়েবসাইট তৈরি</h3><p>আনুমানিক <strong style="color:var(--pink-light);">৳২০,০০০</strong></p></div>
-    <div class="feat"><div class="ico sm"><svg><use href="#i-cursor"/></svg></div><h3>ল্যান্ডিং পেজ তৈরি</h3><p>আনুমানিক <strong style="color:var(--pink-light);">৳৫,০০০</strong></p></div>
-    <div class="feat"><div class="ico sm"><svg><use href="#i-pin"/></svg></div><h3>Google Business Profile সেটআপ</h3><p>আনুমানিক <strong style="color:var(--pink-light);">৳৩,০০০</strong></p></div>
-    <div class="feat"><div class="ico sm"><svg><use href="#i-gear"/></svg></div><h3>Facebook পেজ অপ্টিমাইজেশন</h3><p>আনুমানিক <strong style="color:var(--pink-light);">৳২,০০০</strong></p></div>
-    <div class="feat"><div class="ico sm"><svg><use href="#i-edit"/></svg></div><h3>ব্যানার/পোস্টার গ্রাফিক্স ডিজাইন</h3><p>আনুমানিক <strong style="color:var(--pink-light);">৳৫,০০০</strong></p></div>
-    <div class="feat"><div class="ico sm"><svg><use href="#i-gift"/></svg></div><h3>Business Kit</h3><p>আনুমানিক <strong style="color:var(--pink-light);">৳৭,০০০</strong></p></div>
+  <div style="max-width:640px; margin:0 auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 2px; border-bottom:1px solid var(--border);"><span>Facebook Ads Marketing <span style="opacity:.6; font-size:.82rem;">(মাসিক)</span></span><strong style="color:var(--pink-light); white-space:nowrap;">৳১০,০০০</strong></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 2px; border-bottom:1px solid var(--border);"><span>সম্পূর্ণ সোশ্যাল মিডিয়া ম্যানেজমেন্ট <span style="opacity:.6; font-size:.82rem;">(মাসিক)</span></span><strong style="color:var(--pink-light); white-space:nowrap;">৳১২,০০০</strong></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 2px; border-bottom:1px solid var(--border);"><span>ওয়েবসাইট তৈরি</span><strong style="color:var(--pink-light); white-space:nowrap;">৳২০,০০০</strong></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 2px; border-bottom:1px solid var(--border);"><span>ল্যান্ডিং পেজ তৈরি</span><strong style="color:var(--pink-light); white-space:nowrap;">৳৫,০০০</strong></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 2px; border-bottom:1px solid var(--border);"><span>Google Business Profile সেটআপ</span><strong style="color:var(--pink-light); white-space:nowrap;">৳৩,০০০</strong></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 2px; border-bottom:1px solid var(--border);"><span>Facebook পেজ অপ্টিমাইজেশন</span><strong style="color:var(--pink-light); white-space:nowrap;">৳২,০০০</strong></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 2px; border-bottom:1px solid var(--border);"><span>ব্যানার/পোস্টার গ্রাফিক্স ডিজাইন</span><strong style="color:var(--pink-light); white-space:nowrap;">৳৫,০০০</strong></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 2px;"><span>Business Kit</span><strong style="color:var(--pink-light); white-space:nowrap;">৳৭,০০০</strong></div>
   </div>
   <p style="margin-top:22px; font-size:.9rem; color:var(--ink-faint); max-width:640px; margin-left:auto; margin-right:auto; text-align:center;">মাসিক সার্ভিসগুলো আলাদাভাবে নিলে প্রতি মাসে আনুমানিক <strong style="color:var(--pink-light);">৳২২,০০০</strong>, আর একবারের কাজ ও Business Kit মিলিয়ে আনুমানিক <strong style="color:var(--pink-light);">৳৪২,০০০</strong> — সব মিলিয়ে প্রায় <strong style="color:var(--pink-light);">৳৬৪,০০০</strong> সমমূল্যের সার্ভিস, অথচ আমাদের Growth Partnership প্যাকেজে এই সবকিছু একসাথে পাচ্ছেন মাত্র <strong style="color:var(--blue-light);">৳৫,৯৯৯/মাস</strong> থেকে শুরু করে।</p>
 </section>
