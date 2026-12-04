@@ -35,6 +35,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+$wfa_icon_solutions   = esc_url( get_template_directory_uri() . '/assets/img/why-icon-solutions.webp' );
+$wfa_icon_planning    = esc_url( get_template_directory_uri() . '/assets/img/why-icon-planning.webp' );
+$wfa_icon_growth_team = esc_url( get_template_directory_uri() . '/assets/img/why-icon-growth-team.webp' );
+
 add_filter(
 	'pre_get_document_title',
 	function ( $title ) {
@@ -52,6 +56,8 @@ add_action(
 .wfa-path-mock-item{display:flex; align-items:center; gap:16px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px 20px; box-shadow:var(--shadow);}
 .wfa-path-mock-item b{display:block; font-size:.94rem; font-weight:700; color:var(--ink);}
 .wfa-path-mock-item span{font-size:.8rem; color:var(--ink-faint);}
+.wfa-feat-ico{background:none; box-shadow:none; padding:0; overflow:hidden;}
+.wfa-feat-ico img{width:100%; height:100%; object-fit:cover; display:block; border-radius:12px;}
 
 .wfa-trust-strip{display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:22px 26px;}
 .wfa-trust-item{display:flex; align-items:center; gap:10px; font-size:.86rem; font-weight:700; color:var(--ink-soft); flex:1; min-width:180px;}
@@ -103,9 +109,9 @@ get_header();
     </div>
     <div class="hero-visual">
       <div class="wfa-path-mock">
-        <div class="wfa-path-mock-item"><div class="ico sm"><svg><use href="#i-form"/></svg></div><div><b>Computer Operator</b><span>Office-ready Skill</span></div></div>
-        <div class="wfa-path-mock-item"><div class="ico sm"><svg><use href="#i-edit"/></svg></div><div><b>Graphic Design</b><span>Creative &amp; Freelancing</span></div></div>
-        <div class="wfa-path-mock-item"><div class="ico sm"><svg><use href="#i-megaphone"/></svg></div><div><b>Digital Marketing</b><span>Business &amp; Client Work</span></div></div>
+        <div class="wfa-path-mock-item"><div class="ico sm wfa-feat-ico"><img src="<?php echo esc_url( $wfa_icon_solutions ); ?>" alt="" width="42" height="42"></div><div><b>Computer Operator</b><span>Office-ready Skill</span></div></div>
+        <div class="wfa-path-mock-item"><div class="ico sm wfa-feat-ico"><img src="<?php echo esc_url( $wfa_icon_planning ); ?>" alt="" width="42" height="42"></div><div><b>Graphic Design</b><span>Creative &amp; Freelancing</span></div></div>
+        <div class="wfa-path-mock-item"><div class="ico sm wfa-feat-ico"><img src="<?php echo esc_url( $wfa_icon_growth_team ); ?>" alt="" width="42" height="42"></div><div><b>Digital Marketing</b><span>Business &amp; Client Work</span></div></div>
       </div>
     </div>
   </div>
@@ -160,7 +166,7 @@ get_header();
   </div>
   <div class="wfa-course-grid">
     <div class="pkg">
-      <div class="ico sm"><svg><use href="#i-form"/></svg></div>
+      <div class="ico sm wfa-feat-ico"><img src="<?php echo esc_url( $wfa_icon_solutions ); ?>" alt="" width="42" height="42"></div>
       <h3>Computer Operator Course</h3>
       <p style="font-size:.88rem; color:var(--ink-soft);">একদম শুরু থেকে Computer শিখতে এবং Office Job-এর প্রস্তুতি নিতে চান যারা।</p>
       <ul>
@@ -174,7 +180,7 @@ get_header();
       <a class="btn btn-ghost btn-block" href="#wfa-counseling-form">কোর্স সম্পর্কে জানুন</a>
     </div>
     <div class="pkg">
-      <div class="ico sm"><svg><use href="#i-edit"/></svg></div>
+      <div class="ico sm wfa-feat-ico"><img src="<?php echo esc_url( $wfa_icon_planning ); ?>" alt="" width="42" height="42"></div>
       <h3>Graphic Design</h3>
       <p style="font-size:.88rem; color:var(--ink-soft);">Creative কাজ, Portfolio এবং Freelancing বা Local Client-এর সঙ্গে কাজ করতে আগ্রহীদের জন্য।</p>
       <ul>
@@ -188,7 +194,7 @@ get_header();
       <a class="btn btn-ghost btn-block" href="#wfa-counseling-form">কোর্স সম্পর্কে জানুন</a>
     </div>
     <div class="pkg">
-      <div class="ico sm"><svg><use href="#i-megaphone"/></svg></div>
+      <div class="ico sm wfa-feat-ico"><img src="<?php echo esc_url( $wfa_icon_growth_team ); ?>" alt="" width="42" height="42"></div>
       <h3>Digital Marketing</h3>
       <p style="font-size:.88rem; color:var(--ink-soft);">নিজের Business অথবা Client-এর Business Online-এ প্রচার করতে চান যারা।</p>
       <ul>
