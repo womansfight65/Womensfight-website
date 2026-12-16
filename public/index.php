@@ -3,9 +3,13 @@
  * Front controller for WF-Lead CRM, deployed at public_html/crm-saas/.
  * .htaccess rewrites every request under /crm-saas/ that isn't a real
  * file or /crm-saas/assets/... to this script.
+ *
+ * Backend code (app/, database/) is manually uploaded, outside git deploy,
+ * to public_html/wf-lead-crm-backend/ — a sibling of public_html/crm-saas/,
+ * protected by its own .htaccess (Require all denied).
  */
 
-$deps = require __DIR__ . '/../app/bootstrap.php';
+$deps = require __DIR__ . '/../wf-lead-crm-backend/app/bootstrap.php';
 
 use CrmSaas\Http\Controllers\AuthController;
 use CrmSaas\Http\Controllers\DashboardController;
