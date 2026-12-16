@@ -1,0 +1,89 @@
+:root {
+  --crm-primary: #7a1538;
+  --crm-text: #1f1f1f;
+  --crm-bg: #f7f5f3;
+  --crm-border: #e3ddd8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--crm-text);
+  background: var(--crm-bg);
+}
+
+.auth-page {
+  max-width: 420px;
+  margin: 64px auto;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid var(--crm-border);
+  border-radius: 12px;
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--crm-border);
+}
+
+.app-nav a { color: var(--crm-primary); text-decoration: none; }
+.app-nav strong { margin-right: 8px; }
+
+.app-main {
+  max-width: 960px;
+  margin: 32px auto;
+  padding: 0 24px;
+}
+
+form label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+form input, form select, form textarea {
+  width: 100%;
+  padding: 8px 10px;
+  margin-top: 4px;
+  border: 1px solid var(--crm-border);
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.new-lead-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.new-lead-form input { width: auto; flex: 1; min-width: 140px; }
+
+button {
+  background: var(--crm-primary);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.lead-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lead-table th, .lead-table td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--crm-border);
+}
+
+.error { color: #b42318; }

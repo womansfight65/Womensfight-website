@@ -1,0 +1,112 @@
+<?php
+
+namespace CrmSaas\Http\Controllers;
+
+use CrmSaas\Http\WorkspaceContext;
+use CrmSaas\Leads\LeadRepository;
+use SaasCore\Auth\Auth;
+use SaasCore\Entitlements\Entitlements;
+
+class LeadController
+{
+    public function __construct(
+        private Auth $auth,
+        private WorkspaceContext $workspaceContext,
+        private Entitlements $entitlements,
+        private LeadRepository $leads
+    ) {
+    }
+
+    public function index(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $leads = $this->leads->forWorkspace((int) $workspace->id);
+        $auth = $this->auth;
+        require __DIR__ . '/../../Views/leads/index.php';
+    }
+
+    public function create(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+
+        if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
+            $this->redirect('/crm-saas/leads');
+        }
+
+        $name = trim($_POST['name'] ?? '');
+        if ($name === '') {
+            $this->redirect('/crm-saas/leads');
+        }
+
+        $email = trim($_POST['email'] ?? '') ?: null;
+        $phone = trim($_POST['phone'] ?? '') ?: null;
+        $source = trim($_POST['source'] ?? '') ?: null;
+
+        $this->leads->create((int) $workspace->id, $this->auth->currentUserId(), $name, $email, $phone, $source);
+        $this->redirect('/crm-saas/leads');
+    }
+
+    public function show(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $leadId = (int) ($_GET['id'] ?? 0);
+
+        $lead = $this->leads->find((int) $workspace->id, $leadId);
+        if (!$lead) {
+            http_response_code(404);
+            echo 'Lead not found.';
+            return;
+        }
+
+        $activities = $this->leads->activitiesFor((int) $workspace->id, $leadId);
+        $auth = $this->auth;
+        require __DIR__ . '/../../Views/leads/show.php';
+    }
+
+    public function addActivity(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $leadId = (int) ($_POST['lead_id'] ?? 0);
+
+        if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
+            $this->redirect('/crm-saas/leads/show?id=' . $leadId);
+        }
+
+        $lead = $this->leads->find((int) $workspace->id, $leadId);
+        if (!$lead) {
+            http_response_code(404);
+            echo 'Lead not found.';
+            return;
+        }
+
+        $note = trim($_POST['note'] ?? '');
+        if ($note !== '') {
+            $this->leads->addActivity((int) $workspace->id, $leadId, $this->auth->currentUserId(), $note);
+        }
+
+        $status = trim($_POST['status'] ?? '');
+        if ($status !== '') {
+            $this->leads->updateStatus((int) $workspace->id, $leadId, $status);
+        }
+
+        $this->redirect('/crm-saas/leads/show?id=' . $leadId);
+    }
+
+    private function requireEntitledWorkspace(): object
+    {
+        $workspace = $this->workspaceContext->requireWorkspace();
+
+        if (!$this->entitlements->canUse((int) $workspace->id, 'crm-saas')) {
+            http_response_code(402);
+            exit('Your WF-Lead CRM subscription is not active for this workspace.');
+        }
+
+        return $workspace;
+    }
+
+    private function redirect(string $path): void
+    {
+        header('Location: ' . $path);
+        exit;
+    }
+}

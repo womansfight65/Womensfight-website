@@ -1,0 +1,10 @@
+RewriteEngine On
+RewriteBase /crm-saas/
+
+# Let real files and the assets folder through untouched.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_URI} ^/crm-saas/assets/
+RewriteRule ^ - [L]
+
+# Everything else goes through the front controller.
+RewriteRule ^ index.php [L]

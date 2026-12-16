@@ -1,0 +1,5 @@
+# Belt-and-suspenders: if this directory ever ends up inside public_html
+# (because Hostinger can't deploy outside the web root), block all HTTP
+# access to it. PHP's own require/include from public/index.php is
+# unaffected by this — only direct browser requests are blocked.
+Require all denied
