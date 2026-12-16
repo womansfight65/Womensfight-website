@@ -60,6 +60,19 @@ require_once get_template_directory() . '/inc/order-accounts/order-accounts-core
 require_once get_template_directory() . '/inc/invoice/invoice-core.php';
 
 /**
+ * Path-based SaaS platform — saas-core/ holds shared infrastructure
+ * (workspaces, membership, per-product subscriptions/entitlements,
+ * shared login) that every SaaS product at womensfight.com/{x}-saas/
+ * builds on; it has no product-specific logic of its own. crm-saas/
+ * is the first product built on it (WF-Lead CRM, at /crm-saas/) —
+ * fully separate from inc/leadcrm/'s existing Academy-admissions CRM
+ * at /crm-lead/. See saas-core/saas-core.php and crm-saas/crm-saas.php.
+ * These are the only two lines in this file that know either exists.
+ */
+require_once get_template_directory() . '/saas-core/saas-core.php';
+require_once get_template_directory() . '/crm-saas/crm-saas.php';
+
+/**
  * SMM Service Request landing page — fully isolated module (own post
  * type, own form handler). See inc/smm/smm-core.php; page-smm-service.php
  * (slug: smm-service) is the dedicated front-end template.

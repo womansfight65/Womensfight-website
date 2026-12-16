@@ -1,0 +1,19 @@
+/* WF-Lead CRM — scoped to /crm-saas/ only, loaded alongside saas-core/assets/core.css. */
+
+.wfsaas-stat-row{display:flex; flex-wrap:wrap; gap:14px; margin-top:16px;}
+.wfsaas-stat-card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 20px; min-width:120px;}
+.wfsaas-stat-card span{display:block; font-size:.78rem; color:var(--ink-faint);}
+.wfsaas-stat-card b{font-size:1.5rem;}
+
+.wfsaas-crm-form{display:flex; flex-direction:column; gap:10px; margin-top:14px; max-width:420px;}
+.wfsaas-crm-form input, .wfsaas-crm-form textarea, .wfsaas-crm-form select{padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg-2); color:var(--ink); font:inherit;}
+.wfsaas-crm-form textarea{min-height:80px;}
+
+.wfsaas-crm-table{width:100%; border-collapse:collapse; margin-top:12px;}
+.wfsaas-crm-table th, .wfsaas-crm-table td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); font-size:.88rem;}
+.wfsaas-crm-table th{color:var(--ink-faint); font-weight:600; font-size:.78rem; text-transform:uppercase;}
+.wfsaas-crm-table a{color:var(--blue-light); text-decoration:none;}
+
+.wfsaas-crm-activities{list-style:none; padding:0; margin-top:14px; display:flex; flex-direction:column; gap:10px;}
+.wfsaas-crm-activities li{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 14px;}
+.wfsaas-crm-activities li span{font-size:.76rem; color:var(--ink-faint); display:block; margin-bottom:4px;}

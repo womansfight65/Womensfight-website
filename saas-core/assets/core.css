@@ -1,0 +1,31 @@
+/* SaaS Core — shared chrome for every path-based SaaS product page.
+   Loaded only on product pages (never on the main site), alongside
+   that product's own scoped stylesheet. */
+
+.wfsaas-shell{min-height:100vh; background:var(--bg); color:var(--ink); font-family:'Hind Siliguri','Noto Sans Bengali',sans-serif;}
+
+.wfsaas-auth-wrap{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;}
+.wfsaas-auth-card{width:100%; max-width:380px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:36px 32px;}
+.wfsaas-auth-card h1{font-size:1.3rem; margin-bottom:4px;}
+.wfsaas-auth-sub{color:var(--ink-faint); font-size:.88rem; margin-bottom:20px;}
+.wfsaas-auth-error{background:rgba(243,20,123,.12); border:1px solid rgba(243,20,123,.35); color:var(--pink-light); padding:10px 14px; border-radius:10px; font-size:.86rem; margin-bottom:16px;}
+.wfsaas-auth-card form label{display:block; font-size:.82rem; color:var(--ink-soft); margin-bottom:14px;}
+.wfsaas-auth-card form input{display:block; width:100%; margin-top:6px; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg-2); color:var(--ink); font:inherit;}
+
+.wfsaas-btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 20px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink); font:inherit; font-weight:700; font-size:.88rem; cursor:pointer; text-decoration:none;}
+.wfsaas-btn-primary{background:var(--grad-2); border:none; color:#fff;}
+
+.wfsaas-topbar{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 24px; background:var(--surface); border-bottom:1px solid var(--border); flex-wrap:wrap;}
+.wfsaas-topbar-left{display:flex; align-items:center; gap:18px;}
+.wfsaas-brand{font-weight:800; font-size:1.02rem;}
+.wfsaas-nav{display:flex; gap:4px;}
+.wfsaas-nav a{padding:7px 14px; border-radius:999px; color:var(--ink-soft); text-decoration:none; font-size:.86rem; font-weight:600;}
+.wfsaas-nav a.is-active{background:var(--surface-3); color:var(--ink);}
+.wfsaas-ws-switch select{background:var(--bg-2); color:var(--ink); border:1px solid var(--border); border-radius:8px; padding:7px 10px; font:inherit; font-size:.84rem;}
+
+.wfsaas-main{padding:28px 24px; max-width:1100px; margin:0 auto;}
+.wfsaas-onboard{max-width:420px; margin:60px auto; text-align:center;}
+.wfsaas-onboard form{margin-top:18px; display:flex; flex-direction:column; gap:12px;}
+.wfsaas-onboard input{padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg-2); color:var(--ink); font:inherit;}
+
+.wfsaas-trial-banner{background:rgba(0,191,253,.1); border:1px solid rgba(0,191,253,.3); color:var(--blue-light); padding:10px 16px; border-radius:10px; font-size:.84rem; margin-bottom:18px;}
