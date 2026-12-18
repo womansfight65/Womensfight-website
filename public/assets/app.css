@@ -139,6 +139,35 @@ body {
 
 .period-tabs a.active { background: var(--crm-primary); color: #fff; border-color: var(--crm-primary); }
 
+.overview-chart-row {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+  margin: 24px 0;
+}
+
+.overview-stat-col {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.overview-chart-box {
+  flex: 1 1 280px;
+  max-width: 360px;
+  background: #fff;
+  border: 1px solid var(--crm-border);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 860px) {
+  .overview-chart-row { flex-direction: column; }
+  .overview-chart-box { max-width: none; }
+}
+
 form label {
   display: block;
   margin-bottom: 12px;

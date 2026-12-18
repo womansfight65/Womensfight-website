@@ -163,10 +163,25 @@ class LeadRepository
     /** @return array<string,int> one of the 6 fixed LeadSources slugs => all-time count */
     public function countBySourceFixed(int $workspaceId): array
     {
+        return $this->countBySourceFixedBetween($workspaceId, null, null);
+    }
+
+    /** @return array<string,int> one of the 6 fixed LeadSources slugs => count, for leads created in [$from, $to) (or all time if both are null) */
+    public function countBySourceFixedBetween(int $workspaceId, ?string $from, ?string $to): array
+    {
         $counts = array_fill_keys(array_keys(LeadSources::labels()), 0);
 
-        $stmt = $this->db->prepare('SELECT source, COUNT(*) AS total FROM crm_leads WHERE workspace_id = ? GROUP BY source');
-        $stmt->execute([$workspaceId]);
+        $sql = 'SELECT source, COUNT(*) AS total FROM crm_leads WHERE workspace_id = ?';
+        $params = [$workspaceId];
+        if ($from !== null && $to !== null) {
+            $sql .= ' AND created_at >= ? AND created_at < ?';
+            $params[] = $from;
+            $params[] = $to;
+        }
+        $sql .= ' GROUP BY source';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
         foreach ($stmt->fetchAll() as $row) {
             $slug = array_key_exists($row->source ?? '', $counts) ? $row->source : LeadSources::REFERRAL;
             $counts[$slug] += (int) $row->total;

@@ -32,6 +32,9 @@ class OverviewController
 
         $workspaceId = (int) $workspace->id;
 
+        $period = $_GET['period'] ?? 'all';
+        [$from, $to] = $this->periodRange($period);
+
         $totalLeads = $this->leads->countForWorkspace($workspaceId);
         $totalAccounts = $this->accounts->countForWorkspace($workspaceId);
 
@@ -42,11 +45,25 @@ class OverviewController
         $followUpsToday = $this->leads->countFollowUpsToday($workspaceId);
         $followUpsOverdue = $this->leads->countFollowUpsOverdue($workspaceId);
 
-        $sourceCounts = $this->leads->countBySourceFixed($workspaceId);
+        $sourceCounts = $this->leads->countBySourceFixedBetween($workspaceId, $from, $to);
         $sourceLabels = LeadSources::labels();
+        unset($sourceCounts[LeadSources::REFERRAL], $sourceLabels[LeadSources::REFERRAL]);
 
-        $jobSummary = $this->jobs->summaryBetween($workspaceId, null, null);
+        $jobSummary = $this->jobs->summaryBetween($workspaceId, $from, $to);
 
         require __DIR__ . '/../../Views/overview.php';
+    }
+
+    /** @return array{0: ?string, 1: ?string} */
+    private function periodRange(string $period): array
+    {
+        if ($period !== 'week' && $period !== 'month') {
+            return [null, null];
+        }
+
+        $to = new \DateTimeImmutable('tomorrow');
+        $from = $period === 'week' ? $to->modify('-7 days') : $to->modify('-30 days');
+
+        return [$from->format('Y-m-d 00:00:00'), $to->format('Y-m-d 00:00:00')];
     }
 }
