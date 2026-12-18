@@ -36,7 +36,7 @@ $authController = new AuthController($auth);
 $onboardingController = new OnboardingController($auth, $workspaces, $entitlements);
 $overviewController = new OverviewController($workspaceContext, $entitlements, $leadRepository, $accountRepository, $jobRepository);
 $leadController = new LeadController($auth, $workspaceContext, $entitlements, $leadRepository, $accountRepository);
-$accountController = new AccountController($auth, $workspaceContext, $entitlements, $accountRepository);
+$accountController = new AccountController($auth, $workspaceContext, $entitlements, $accountRepository, $leadRepository, $jobRepository);
 $reportController = new ReportController($workspaceContext, $entitlements, $leadRepository);
 $jobController = new JobController($auth, $workspaceContext, $entitlements, $jobRepository, $leadRepository, $accountRepository);
 
@@ -81,13 +81,23 @@ $router->get('/leads', [$leadController, 'index']);
 $router->post('/leads/create', [$leadController, 'create']);
 $router->get('/leads/show', [$leadController, 'show']);
 $router->post('/leads/activity', [$leadController, 'addActivity']);
+$router->get('/leads/edit', [$leadController, 'edit']);
+$router->post('/leads/update', [$leadController, 'update']);
+$router->post('/leads/delete', [$leadController, 'delete']);
 
 $router->get('/accounts', [$accountController, 'index']);
 $router->post('/accounts/create', [$accountController, 'create']);
+$router->get('/accounts/show', [$accountController, 'show']);
+$router->get('/accounts/edit', [$accountController, 'edit']);
+$router->post('/accounts/update', [$accountController, 'update']);
+$router->post('/accounts/delete', [$accountController, 'delete']);
 
 $router->get('/reports', [$reportController, 'show']);
 
 $router->get('/jobs', [$jobController, 'index']);
 $router->post('/jobs/create', [$jobController, 'create']);
+$router->get('/jobs/edit', [$jobController, 'edit']);
+$router->post('/jobs/update', [$jobController, 'update']);
+$router->post('/jobs/delete', [$jobController, 'delete']);
 
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);

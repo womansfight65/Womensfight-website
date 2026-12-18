@@ -185,3 +185,8 @@ button {
 }
 
 .error { color: #b42318; }
+
+.btn-danger { background: #b42318; }
+.btn-secondary { background: #6b6b6b; }
+
+a.btn-link { color: var(--crm-primary); text-decoration: none; font-size: 13px; }

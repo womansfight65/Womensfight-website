@@ -65,7 +65,7 @@ require __DIR__ . '/../partials/sidebar.php';
 
   <table class="lead-table">
     <thead>
-      <tr><th>কাজের ধরন</th><th>মোট</th><th>আদায়</th><th>ব্যয়</th><th>বাকেয়া</th><th>তারিখ</th></tr>
+      <tr><th>কাজের ধরন</th><th>মোট</th><th>আদায়</th><th>ব্যয়</th><th>বাকেয়া</th><th>তারিখ</th><th></th></tr>
     </thead>
     <tbody>
       <?php foreach ($jobs as $job): ?>
@@ -76,10 +76,11 @@ require __DIR__ . '/../partials/sidebar.php';
           <td>৳<?= number_format((float) $job->expense, 2) ?></td>
           <td><?= $job->amount_total !== null ? '৳' . number_format((float) $job->amount_total - (float) $job->amount_collected, 2) : '—' ?></td>
           <td><?= Html::e($job->created_at) ?></td>
+          <td><a href="/crm-saas/jobs/edit?id=<?= (int) $job->id ?>" class="btn-link">Edit</a></td>
         </tr>
       <?php endforeach; ?>
       <?php if (!$jobs): ?>
-        <tr><td colspan="6">এই সময়ে কোনো কাজ নেই।</td></tr>
+        <tr><td colspan="7">এই সময়ে কোনো কাজ নেই।</td></tr>
       <?php endif; ?>
     </tbody>
   </table>

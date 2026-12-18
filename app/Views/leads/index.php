@@ -39,7 +39,7 @@ $sourceLabels = LeadSources::labels();
 
   <table class="lead-table">
     <thead>
-      <tr><th>Name</th><th>Account</th><th>Email</th><th>Phone</th><th>Source</th><th>Status</th><th>Created</th></tr>
+      <tr><th>Name</th><th>Account</th><th>Email</th><th>Phone</th><th>Source</th><th>Status</th><th>Created</th><th></th></tr>
     </thead>
     <tbody>
       <?php foreach ($leads as $lead): ?>
@@ -51,10 +51,11 @@ $sourceLabels = LeadSources::labels();
           <td><?= Html::e($lead->source ? ($sourceLabels[$lead->source] ?? $lead->source) : '') ?></td>
           <td><?= Html::e($lead->status) ?></td>
           <td><?= Html::e($lead->created_at) ?></td>
+          <td><a href="/crm-saas/leads/edit?id=<?= (int) $lead->id ?>" class="btn-link">Edit</a></td>
         </tr>
       <?php endforeach; ?>
       <?php if (!$leads): ?>
-        <tr><td colspan="7">No leads yet.</td></tr>
+        <tr><td colspan="8">No leads yet.</td></tr>
       <?php endif; ?>
     </tbody>
   </table>

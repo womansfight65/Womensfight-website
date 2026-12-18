@@ -22,20 +22,21 @@ require __DIR__ . '/../partials/sidebar.php';
 
   <table class="lead-table">
     <thead>
-      <tr><th>Name</th><th>Industry</th><th>Website</th><th>Phone</th><th>Created</th></tr>
+      <tr><th>Name</th><th>Industry</th><th>Website</th><th>Phone</th><th>Created</th><th></th></tr>
     </thead>
     <tbody>
       <?php foreach ($accounts as $account): ?>
         <tr>
-          <td><?= Html::e($account->name) ?></td>
+          <td><a href="/crm-saas/accounts/show?id=<?= (int) $account->id ?>"><?= Html::e($account->name) ?></a></td>
           <td><?= Html::e($account->industry ?? '') ?></td>
           <td><?= Html::e($account->website ?? '') ?></td>
           <td><?= Html::e($account->phone ?? '') ?></td>
           <td><?= Html::e($account->created_at) ?></td>
+          <td><a href="/crm-saas/accounts/edit?id=<?= (int) $account->id ?>" class="btn-link">Edit</a></td>
         </tr>
       <?php endforeach; ?>
       <?php if (!$accounts): ?>
-        <tr><td colspan="5">No accounts yet.</td></tr>
+        <tr><td colspan="6">No accounts yet.</td></tr>
       <?php endif; ?>
     </tbody>
   </table>

@@ -4,6 +4,8 @@ namespace CrmSaas\Http\Controllers;
 
 use CrmSaas\Accounts\AccountRepository;
 use CrmSaas\Http\WorkspaceContext;
+use CrmSaas\Jobs\JobRepository;
+use CrmSaas\Leads\LeadRepository;
 use SaasCore\Auth\Auth;
 use SaasCore\Entitlements\Entitlements;
 
@@ -13,7 +15,9 @@ class AccountController
         private Auth $auth,
         private WorkspaceContext $workspaceContext,
         private Entitlements $entitlements,
-        private AccountRepository $accounts
+        private AccountRepository $accounts,
+        private LeadRepository $leads,
+        private JobRepository $jobs
     ) {
     }
 
@@ -43,6 +47,82 @@ class AccountController
         $phone = trim($_POST['phone'] ?? '') ?: null;
 
         $this->accounts->create((int) $workspace->id, $this->auth->currentUserId(), $name, $industry, $website, $phone);
+        $this->redirect('/crm-saas/accounts');
+    }
+
+    public function show(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $accountId = (int) ($_GET['id'] ?? 0);
+
+        $account = $this->accounts->find((int) $workspace->id, $accountId);
+        if (!$account) {
+            http_response_code(404);
+            echo 'Account not found.';
+            return;
+        }
+
+        $leads = $this->leads->forAccount((int) $workspace->id, $accountId);
+        $jobs = $this->jobs->forAccount((int) $workspace->id, $accountId);
+        $auth = $this->auth;
+        require __DIR__ . '/../../Views/accounts/show.php';
+    }
+
+    public function edit(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $accountId = (int) ($_GET['id'] ?? 0);
+
+        $account = $this->accounts->find((int) $workspace->id, $accountId);
+        if (!$account) {
+            http_response_code(404);
+            echo 'Account not found.';
+            return;
+        }
+
+        $auth = $this->auth;
+        require __DIR__ . '/../../Views/accounts/edit.php';
+    }
+
+    public function update(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $accountId = (int) ($_POST['id'] ?? 0);
+
+        if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
+            $this->redirect('/crm-saas/accounts/edit?id=' . $accountId);
+        }
+
+        $account = $this->accounts->find((int) $workspace->id, $accountId);
+        if (!$account) {
+            http_response_code(404);
+            echo 'Account not found.';
+            return;
+        }
+
+        $name = trim($_POST['name'] ?? '');
+        if ($name === '') {
+            $this->redirect('/crm-saas/accounts/edit?id=' . $accountId);
+        }
+
+        $industry = trim($_POST['industry'] ?? '') ?: null;
+        $website = trim($_POST['website'] ?? '') ?: null;
+        $phone = trim($_POST['phone'] ?? '') ?: null;
+
+        $this->accounts->update((int) $workspace->id, $accountId, $name, $industry, $website, $phone);
+        $this->redirect('/crm-saas/accounts/show?id=' . $accountId);
+    }
+
+    public function delete(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $accountId = (int) ($_POST['id'] ?? 0);
+
+        if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
+            $this->redirect('/crm-saas/accounts');
+        }
+
+        $this->accounts->delete((int) $workspace->id, $accountId);
         $this->redirect('/crm-saas/accounts');
     }
 

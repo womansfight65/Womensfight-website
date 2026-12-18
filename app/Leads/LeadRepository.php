@@ -48,6 +48,37 @@ class LeadRepository
         $stmt->execute([$status, $workspaceId, $leadId]);
     }
 
+    public function update(
+        int $workspaceId,
+        int $leadId,
+        string $name,
+        ?string $email,
+        ?string $phone,
+        ?string $source,
+        ?int $accountId
+    ): void {
+        $stmt = $this->db->prepare(
+            'UPDATE crm_leads SET name = ?, email = ?, phone = ?, source = ?, account_id = ? WHERE workspace_id = ? AND id = ?'
+        );
+        $stmt->execute([$name, $email, $phone, $source, $accountId, $workspaceId, $leadId]);
+    }
+
+    public function delete(int $workspaceId, int $leadId): void
+    {
+        $stmt = $this->db->prepare('DELETE FROM crm_leads WHERE workspace_id = ? AND id = ?');
+        $stmt->execute([$workspaceId, $leadId]);
+    }
+
+    /** @return object[] */
+    public function forAccount(int $workspaceId, int $accountId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT * FROM crm_leads WHERE workspace_id = ? AND account_id = ? ORDER BY created_at DESC'
+        );
+        $stmt->execute([$workspaceId, $accountId]);
+        return $stmt->fetchAll();
+    }
+
     public function setNextFollowUp(int $workspaceId, int $leadId, ?string $nextFollowUpAt): void
     {
         $stmt = $this->db->prepare('UPDATE crm_leads SET next_follow_up_at = ? WHERE workspace_id = ? AND id = ?');

@@ -66,6 +66,75 @@ class JobController
         $this->redirect('/crm-saas/jobs');
     }
 
+    public function edit(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $jobId = (int) ($_GET['id'] ?? 0);
+
+        $job = $this->jobs->find((int) $workspace->id, $jobId);
+        if (!$job) {
+            http_response_code(404);
+            echo 'Job not found.';
+            return;
+        }
+
+        $leadOptions = $this->leads->forWorkspace((int) $workspace->id);
+        $accountOptions = $this->accounts->forWorkspace((int) $workspace->id);
+        $auth = $this->auth;
+
+        require __DIR__ . '/../../Views/jobs/edit.php';
+    }
+
+    public function update(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $jobId = (int) ($_POST['id'] ?? 0);
+
+        if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
+            $this->redirect('/crm-saas/jobs/edit?id=' . $jobId);
+        }
+
+        $job = $this->jobs->find((int) $workspace->id, $jobId);
+        if (!$job) {
+            http_response_code(404);
+            echo 'Job not found.';
+            return;
+        }
+
+        $jobType = trim($_POST['job_type'] ?? '') ?: null;
+        $amountTotal = $_POST['amount_total'] !== '' ? (float) $_POST['amount_total'] : null;
+        $amountCollected = (float) ($_POST['amount_collected'] ?? 0);
+        $expense = (float) ($_POST['expense'] ?? 0);
+        $leadId = !empty($_POST['lead_id']) ? (int) $_POST['lead_id'] : null;
+        $accountId = !empty($_POST['account_id']) ? (int) $_POST['account_id'] : null;
+
+        $this->jobs->update(
+            (int) $workspace->id,
+            $jobId,
+            $jobType,
+            $amountTotal,
+            $amountCollected,
+            $expense,
+            $leadId,
+            $accountId
+        );
+
+        $this->redirect('/crm-saas/jobs');
+    }
+
+    public function delete(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $jobId = (int) ($_POST['id'] ?? 0);
+
+        if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
+            $this->redirect('/crm-saas/jobs');
+        }
+
+        $this->jobs->delete((int) $workspace->id, $jobId);
+        $this->redirect('/crm-saas/jobs');
+    }
+
     /** @return array{0: ?string, 1: ?string} */
     private function periodRange(string $period): array
     {

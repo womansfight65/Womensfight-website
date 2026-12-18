@@ -47,4 +47,24 @@ class AccountRepository
         $stmt->execute([$workspaceId]);
         return (int) $stmt->fetchColumn();
     }
+
+    public function update(
+        int $workspaceId,
+        int $accountId,
+        string $name,
+        ?string $industry,
+        ?string $website,
+        ?string $phone
+    ): void {
+        $stmt = $this->db->prepare(
+            'UPDATE crm_accounts SET name = ?, industry = ?, website = ?, phone = ? WHERE workspace_id = ? AND id = ?'
+        );
+        $stmt->execute([$name, $industry, $website, $phone, $workspaceId, $accountId]);
+    }
+
+    public function delete(int $workspaceId, int $accountId): void
+    {
+        $stmt = $this->db->prepare('DELETE FROM crm_accounts WHERE workspace_id = ? AND id = ?');
+        $stmt->execute([$workspaceId, $accountId]);
+    }
 }

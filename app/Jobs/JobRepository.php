@@ -27,6 +27,24 @@ class JobRepository
         return $stmt->fetchAll();
     }
 
+    public function find(int $workspaceId, int $jobId): ?object
+    {
+        $stmt = $this->db->prepare('SELECT * FROM crm_jobs WHERE workspace_id = ? AND id = ?');
+        $stmt->execute([$workspaceId, $jobId]);
+        $job = $stmt->fetch();
+        return $job !== false ? $job : null;
+    }
+
+    /** @return object[] */
+    public function forAccount(int $workspaceId, int $accountId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT * FROM crm_jobs WHERE workspace_id = ? AND account_id = ? ORDER BY created_at DESC'
+        );
+        $stmt->execute([$workspaceId, $accountId]);
+        return $stmt->fetchAll();
+    }
+
     public function create(
         int $workspaceId,
         int $createdByUserId,
@@ -43,6 +61,29 @@ class JobRepository
         );
         $stmt->execute([$workspaceId, $leadId, $accountId, $jobType, $amountTotal, $amountCollected, $expense, $createdByUserId]);
         return (int) $this->db->lastInsertId();
+    }
+
+    public function update(
+        int $workspaceId,
+        int $jobId,
+        ?string $jobType,
+        ?float $amountTotal,
+        float $amountCollected,
+        float $expense,
+        ?int $leadId,
+        ?int $accountId
+    ): void {
+        $stmt = $this->db->prepare(
+            'UPDATE crm_jobs SET job_type = ?, amount_total = ?, amount_collected = ?, expense = ?, lead_id = ?, account_id = ?
+             WHERE workspace_id = ? AND id = ?'
+        );
+        $stmt->execute([$jobType, $amountTotal, $amountCollected, $expense, $leadId, $accountId, $workspaceId, $jobId]);
+    }
+
+    public function delete(int $workspaceId, int $jobId): void
+    {
+        $stmt = $this->db->prepare('DELETE FROM crm_jobs WHERE workspace_id = ? AND id = ?');
+        $stmt->execute([$workspaceId, $jobId]);
     }
 
     /**

@@ -101,6 +101,66 @@ class LeadController
         $this->redirect('/crm-saas/leads/show?id=' . $leadId);
     }
 
+    public function edit(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $leadId = (int) ($_GET['id'] ?? 0);
+
+        $lead = $this->leads->find((int) $workspace->id, $leadId);
+        if (!$lead) {
+            http_response_code(404);
+            echo 'Lead not found.';
+            return;
+        }
+
+        $accounts = $this->accounts->forWorkspace((int) $workspace->id);
+        $auth = $this->auth;
+        require __DIR__ . '/../../Views/leads/edit.php';
+    }
+
+    public function update(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $leadId = (int) ($_POST['id'] ?? 0);
+
+        if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
+            $this->redirect('/crm-saas/leads/edit?id=' . $leadId);
+        }
+
+        $lead = $this->leads->find((int) $workspace->id, $leadId);
+        if (!$lead) {
+            http_response_code(404);
+            echo 'Lead not found.';
+            return;
+        }
+
+        $name = trim($_POST['name'] ?? '');
+        if ($name === '') {
+            $this->redirect('/crm-saas/leads/edit?id=' . $leadId);
+        }
+
+        $email = trim($_POST['email'] ?? '') ?: null;
+        $phone = trim($_POST['phone'] ?? '') ?: null;
+        $source = trim($_POST['source'] ?? '') ?: null;
+        $accountId = !empty($_POST['account_id']) ? (int) $_POST['account_id'] : null;
+
+        $this->leads->update((int) $workspace->id, $leadId, $name, $email, $phone, $source, $accountId);
+        $this->redirect('/crm-saas/leads/show?id=' . $leadId);
+    }
+
+    public function delete(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $leadId = (int) ($_POST['id'] ?? 0);
+
+        if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
+            $this->redirect('/crm-saas/leads');
+        }
+
+        $this->leads->delete((int) $workspace->id, $leadId);
+        $this->redirect('/crm-saas/leads');
+    }
+
     private function requireEntitledWorkspace(): object
     {
         $workspace = $this->workspaceContext->requireWorkspace();
