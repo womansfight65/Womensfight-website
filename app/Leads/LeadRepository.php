@@ -33,12 +33,17 @@ class LeadRepository
         ?string $email,
         ?string $phone,
         ?string $source,
-        ?int $accountId = null
+        ?int $accountId = null,
+        ?string $address = null,
+        ?string $productName = null,
+        ?string $orderDate = null,
+        ?string $deliveryDate = null
     ): int {
         $stmt = $this->db->prepare(
-            'INSERT INTO crm_leads (workspace_id, account_id, name, email, phone, source, created_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO crm_leads (workspace_id, account_id, name, email, phone, address, source, product_name, order_date, delivery_date, created_by_user_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
-        $stmt->execute([$workspaceId, $accountId, $name, $email, $phone, $source, $createdByUserId]);
+        $stmt->execute([$workspaceId, $accountId, $name, $email, $phone, $address, $source, $productName, $orderDate, $deliveryDate, $createdByUserId]);
         return (int) $this->db->lastInsertId();
     }
 
@@ -55,12 +60,17 @@ class LeadRepository
         ?string $email,
         ?string $phone,
         ?string $source,
-        ?int $accountId
+        ?int $accountId,
+        ?string $address = null,
+        ?string $productName = null,
+        ?string $orderDate = null,
+        ?string $deliveryDate = null
     ): void {
         $stmt = $this->db->prepare(
-            'UPDATE crm_leads SET name = ?, email = ?, phone = ?, source = ?, account_id = ? WHERE workspace_id = ? AND id = ?'
+            'UPDATE crm_leads SET name = ?, email = ?, phone = ?, address = ?, source = ?, product_name = ?, order_date = ?, delivery_date = ?, account_id = ?
+             WHERE workspace_id = ? AND id = ?'
         );
-        $stmt->execute([$name, $email, $phone, $source, $accountId, $workspaceId, $leadId]);
+        $stmt->execute([$name, $email, $phone, $address, $source, $productName, $orderDate, $deliveryDate, $accountId, $workspaceId, $leadId]);
     }
 
     public function delete(int $workspaceId, int $leadId): void

@@ -37,16 +37,28 @@ class LeadController
         }
 
         $name = trim($_POST['name'] ?? '');
-        if ($name === '') {
-            $this->redirect('/crm-saas/leads');
-        }
-
         $email = trim($_POST['email'] ?? '') ?: null;
         $phone = trim($_POST['phone'] ?? '') ?: null;
+        $address = trim($_POST['address'] ?? '') ?: null;
         $source = trim($_POST['source'] ?? '') ?: null;
+        $productName = trim($_POST['product_name'] ?? '') ?: null;
+        $orderDate = trim($_POST['order_date'] ?? '') ?: null;
+        $deliveryDate = trim($_POST['delivery_date'] ?? '') ?: null;
         $accountId = !empty($_POST['account_id']) ? (int) $_POST['account_id'] : null;
 
-        $this->leads->create((int) $workspace->id, $this->auth->currentUserId(), $name, $email, $phone, $source, $accountId);
+        $this->leads->create(
+            (int) $workspace->id,
+            $this->auth->currentUserId(),
+            $name,
+            $email,
+            $phone,
+            $source,
+            $accountId,
+            $address,
+            $productName,
+            $orderDate,
+            $deliveryDate
+        );
         $this->redirect('/crm-saas/leads');
     }
 
@@ -135,16 +147,28 @@ class LeadController
         }
 
         $name = trim($_POST['name'] ?? '');
-        if ($name === '') {
-            $this->redirect('/crm-saas/leads/edit?id=' . $leadId);
-        }
-
         $email = trim($_POST['email'] ?? '') ?: null;
         $phone = trim($_POST['phone'] ?? '') ?: null;
+        $address = trim($_POST['address'] ?? '') ?: null;
         $source = trim($_POST['source'] ?? '') ?: null;
+        $productName = trim($_POST['product_name'] ?? '') ?: null;
+        $orderDate = trim($_POST['order_date'] ?? '') ?: null;
+        $deliveryDate = trim($_POST['delivery_date'] ?? '') ?: null;
         $accountId = !empty($_POST['account_id']) ? (int) $_POST['account_id'] : null;
 
-        $this->leads->update((int) $workspace->id, $leadId, $name, $email, $phone, $source, $accountId);
+        $this->leads->update(
+            (int) $workspace->id,
+            $leadId,
+            $name,
+            $email,
+            $phone,
+            $source,
+            $accountId,
+            $address,
+            $productName,
+            $orderDate,
+            $deliveryDate
+        );
         $this->redirect('/crm-saas/leads/show?id=' . $leadId);
     }
 
