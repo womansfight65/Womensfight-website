@@ -23,23 +23,95 @@ body {
   border-radius: 12px;
 }
 
-.app-nav {
+.app-shell {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 24px;
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  width: 220px;
+  flex-shrink: 0;
   background: #fff;
+  border-right: 1px solid var(--crm-border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.app-sidebar-brand {
+  font-weight: 700;
+  padding: 20px;
   border-bottom: 1px solid var(--crm-border);
 }
 
-.app-nav a { color: var(--crm-primary); text-decoration: none; }
-.app-nav strong { margin-right: 8px; }
+.app-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 2px;
+  flex: 1;
+}
+
+.app-sidebar-nav a {
+  color: var(--crm-text);
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.app-sidebar-nav a:hover { background: var(--crm-bg); }
+.app-sidebar-nav a.active { background: var(--crm-primary); color: #fff; }
+
+.app-sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid var(--crm-border);
+}
+
+.app-sidebar-footer a { color: var(--crm-primary); text-decoration: none; font-size: 14px; }
+
+.app-content {
+  flex: 1;
+  min-width: 0;
+}
 
 .app-main {
-  max-width: 960px;
-  margin: 32px auto;
-  padding: 0 24px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 24px;
 }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid var(--crm-border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.stat-card .stat-value { font-size: 28px; font-weight: 700; }
+.stat-card .stat-label { font-size: 13px; color: #6b6b6b; }
+
+.period-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+
+.period-tabs a {
+  padding: 6px 14px;
+  border: 1px solid var(--crm-border);
+  border-radius: 999px;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--crm-text);
+}
+
+.period-tabs a.active { background: var(--crm-primary); color: #fff; border-color: var(--crm-primary); }
 
 form label {
   display: block;
@@ -63,7 +135,7 @@ form input, form select, form textarea {
   margin-bottom: 24px;
 }
 
-.new-lead-form input { width: auto; flex: 1; min-width: 140px; }
+.new-lead-form input, .new-lead-form select { width: auto; flex: 1; min-width: 140px; }
 
 button {
   background: var(--crm-primary);

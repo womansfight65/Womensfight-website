@@ -26,12 +26,19 @@ class LeadRepository
         return $lead !== false ? $lead : null;
     }
 
-    public function create(int $workspaceId, int $createdByUserId, string $name, ?string $email, ?string $phone, ?string $source): int
-    {
+    public function create(
+        int $workspaceId,
+        int $createdByUserId,
+        string $name,
+        ?string $email,
+        ?string $phone,
+        ?string $source,
+        ?int $accountId = null
+    ): int {
         $stmt = $this->db->prepare(
-            'INSERT INTO crm_leads (workspace_id, name, email, phone, source, created_by_user_id) VALUES (?, ?, ?, ?, ?, ?)'
+            'INSERT INTO crm_leads (workspace_id, account_id, name, email, phone, source, created_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
-        $stmt->execute([$workspaceId, $name, $email, $phone, $source, $createdByUserId]);
+        $stmt->execute([$workspaceId, $accountId, $name, $email, $phone, $source, $createdByUserId]);
         return (int) $this->db->lastInsertId();
     }
 
@@ -57,5 +64,52 @@ class LeadRepository
             'INSERT INTO crm_activities (workspace_id, lead_id, user_id, note) VALUES (?, ?, ?, ?)'
         );
         $stmt->execute([$workspaceId, $leadId, $userId, $note]);
+    }
+
+    public function countForWorkspace(int $workspaceId): int
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM crm_leads WHERE workspace_id = ?');
+        $stmt->execute([$workspaceId]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    /** @return array<string,int> status => count */
+    public function countByStatus(int $workspaceId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT status, COUNT(*) AS total FROM crm_leads WHERE workspace_id = ? GROUP BY status'
+        );
+        $stmt->execute([$workspaceId]);
+        $counts = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $counts[$row->status] = (int) $row->total;
+        }
+        return $counts;
+    }
+
+    /** Leads created in [$from, $to), newest first. */
+    public function forWorkspaceBetween(int $workspaceId, string $from, string $to): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT * FROM crm_leads WHERE workspace_id = ? AND created_at >= ? AND created_at < ? ORDER BY created_at DESC'
+        );
+        $stmt->execute([$workspaceId, $from, $to]);
+        return $stmt->fetchAll();
+    }
+
+    /** @return array<string,int> source => count, for leads created in [$from, $to). */
+    public function countBySourceBetween(int $workspaceId, string $from, string $to): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT COALESCE(source, 'unknown') AS source, COUNT(*) AS total
+             FROM crm_leads WHERE workspace_id = ? AND created_at >= ? AND created_at < ?
+             GROUP BY source ORDER BY total DESC"
+        );
+        $stmt->execute([$workspaceId, $from, $to]);
+        $counts = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $counts[$row->source] = (int) $row->total;
+        }
+        return $counts;
     }
 }

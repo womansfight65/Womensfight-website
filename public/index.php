@@ -11,10 +11,13 @@
 
 $deps = require __DIR__ . '/../wf-lead-crm-backend/app/bootstrap.php';
 
+use CrmSaas\Accounts\AccountRepository;
+use CrmSaas\Http\Controllers\AccountController;
 use CrmSaas\Http\Controllers\AuthController;
-use CrmSaas\Http\Controllers\DashboardController;
 use CrmSaas\Http\Controllers\LeadController;
 use CrmSaas\Http\Controllers\OnboardingController;
+use CrmSaas\Http\Controllers\OverviewController;
+use CrmSaas\Http\Controllers\ReportController;
 use CrmSaas\Http\Router;
 use CrmSaas\Http\WorkspaceContext;
 use CrmSaas\Leads\LeadRepository;
@@ -23,12 +26,15 @@ $auth = $deps['auth'];
 $workspaces = $deps['workspaces'];
 $entitlements = $deps['entitlements'];
 $leadRepository = new LeadRepository($deps['db']);
+$accountRepository = new AccountRepository($deps['db']);
 $workspaceContext = new WorkspaceContext($auth, $workspaces);
 
 $authController = new AuthController($auth);
 $onboardingController = new OnboardingController($auth, $workspaces, $entitlements);
-$dashboardController = new DashboardController($workspaceContext, $entitlements, $leadRepository);
-$leadController = new LeadController($auth, $workspaceContext, $entitlements, $leadRepository);
+$overviewController = new OverviewController($workspaceContext, $entitlements, $leadRepository, $accountRepository);
+$leadController = new LeadController($auth, $workspaceContext, $entitlements, $leadRepository, $accountRepository);
+$accountController = new AccountController($auth, $workspaceContext, $entitlements, $accountRepository);
+$reportController = new ReportController($workspaceContext, $entitlements, $leadRepository);
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/crm-saas/', PHP_URL_PATH);
 $path = rtrim((string) $path, '/');
@@ -48,7 +54,7 @@ if ($needsAuth && !$auth->check()) {
 $router = new Router();
 
 $router->get('/', function () use ($auth) {
-    header('Location: ' . ($auth->check() ? '/crm-saas/dashboard' : '/crm-saas/login'));
+    header('Location: ' . ($auth->check() ? '/crm-saas/overview' : '/crm-saas/login'));
     exit;
 });
 
@@ -61,11 +67,20 @@ $router->get('/logout', [$authController, 'logout']);
 $router->get('/onboarding', [$onboardingController, 'show']);
 $router->post('/onboarding', [$onboardingController, 'create']);
 
-$router->get('/dashboard', [$dashboardController, 'show']);
+$router->get('/overview', [$overviewController, 'show']);
+$router->get('/dashboard', function () {
+    header('Location: /crm-saas/overview');
+    exit;
+});
 
 $router->get('/leads', [$leadController, 'index']);
 $router->post('/leads/create', [$leadController, 'create']);
 $router->get('/leads/show', [$leadController, 'show']);
 $router->post('/leads/activity', [$leadController, 'addActivity']);
+
+$router->get('/accounts', [$accountController, 'index']);
+$router->post('/accounts/create', [$accountController, 'create']);
+
+$router->get('/reports', [$reportController, 'show']);
 
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);

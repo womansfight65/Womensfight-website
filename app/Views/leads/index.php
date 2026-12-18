@@ -3,10 +3,16 @@
 use SaasCore\Support\Html;
 
 $title = 'Leads';
+$activeNav = 'leads';
 require __DIR__ . '/../partials/layout-head.php';
-require __DIR__ . '/../partials/nav.php';
+require __DIR__ . '/../partials/sidebar.php';
+
+$accountNames = [];
+foreach ($accounts as $account) {
+    $accountNames[(int) $account->id] = $account->name;
+}
 ?>
-<main class="app-main">
+<div class="app-main">
   <h1>Leads</h1>
 
   <form method="post" action="/crm-saas/leads/create" class="new-lead-form">
@@ -15,25 +21,34 @@ require __DIR__ . '/../partials/nav.php';
     <input type="email" name="email" placeholder="Email">
     <input type="text" name="phone" placeholder="Phone">
     <input type="text" name="source" placeholder="Source">
+    <select name="account_id">
+      <option value="">No account</option>
+      <?php foreach ($accounts as $account): ?>
+        <option value="<?= (int) $account->id ?>"><?= Html::e($account->name) ?></option>
+      <?php endforeach; ?>
+    </select>
     <button type="submit">Add lead</button>
   </form>
 
   <table class="lead-table">
     <thead>
-      <tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Created</th></tr>
+      <tr><th>Name</th><th>Account</th><th>Email</th><th>Phone</th><th>Status</th><th>Created</th></tr>
     </thead>
     <tbody>
       <?php foreach ($leads as $lead): ?>
         <tr>
           <td><a href="/crm-saas/leads/show?id=<?= (int) $lead->id ?>"><?= Html::e($lead->name) ?></a></td>
+          <td><?= Html::e($accountNames[(int) ($lead->account_id ?? 0)] ?? '') ?></td>
           <td><?= Html::e($lead->email ?? '') ?></td>
           <td><?= Html::e($lead->phone ?? '') ?></td>
           <td><?= Html::e($lead->status) ?></td>
           <td><?= Html::e($lead->created_at) ?></td>
         </tr>
       <?php endforeach; ?>
+      <?php if (!$leads): ?>
+        <tr><td colspan="6">No leads yet.</td></tr>
+      <?php endif; ?>
     </tbody>
   </table>
-</main>
-</body>
-</html>
+</div>
+<?php require __DIR__ . '/../partials/layout-foot.php'; ?>

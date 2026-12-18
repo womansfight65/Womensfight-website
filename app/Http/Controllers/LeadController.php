@@ -2,6 +2,7 @@
 
 namespace CrmSaas\Http\Controllers;
 
+use CrmSaas\Accounts\AccountRepository;
 use CrmSaas\Http\WorkspaceContext;
 use CrmSaas\Leads\LeadRepository;
 use SaasCore\Auth\Auth;
@@ -13,7 +14,8 @@ class LeadController
         private Auth $auth,
         private WorkspaceContext $workspaceContext,
         private Entitlements $entitlements,
-        private LeadRepository $leads
+        private LeadRepository $leads,
+        private AccountRepository $accounts
     ) {
     }
 
@@ -21,6 +23,7 @@ class LeadController
     {
         $workspace = $this->requireEntitledWorkspace();
         $leads = $this->leads->forWorkspace((int) $workspace->id);
+        $accounts = $this->accounts->forWorkspace((int) $workspace->id);
         $auth = $this->auth;
         require __DIR__ . '/../../Views/leads/index.php';
     }
@@ -41,8 +44,9 @@ class LeadController
         $email = trim($_POST['email'] ?? '') ?: null;
         $phone = trim($_POST['phone'] ?? '') ?: null;
         $source = trim($_POST['source'] ?? '') ?: null;
+        $accountId = !empty($_POST['account_id']) ? (int) $_POST['account_id'] : null;
 
-        $this->leads->create((int) $workspace->id, $this->auth->currentUserId(), $name, $email, $phone, $source);
+        $this->leads->create((int) $workspace->id, $this->auth->currentUserId(), $name, $email, $phone, $source, $accountId);
         $this->redirect('/crm-saas/leads');
     }
 

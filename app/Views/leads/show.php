@@ -3,10 +3,11 @@
 use SaasCore\Support\Html;
 
 $title = $lead->name;
+$activeNav = 'leads';
 require __DIR__ . '/../partials/layout-head.php';
-require __DIR__ . '/../partials/nav.php';
+require __DIR__ . '/../partials/sidebar.php';
 ?>
-<main class="app-main">
+<div class="app-main">
   <p><a href="/crm-saas/leads">&larr; Back to leads</a></p>
   <h1><?= Html::e($lead->name) ?></h1>
   <p>
@@ -35,6 +36,5 @@ require __DIR__ . '/../partials/nav.php';
       <li><?= Html::e($activity->created_at) ?> — <?= Html::e($activity->note) ?></li>
     <?php endforeach; ?>
   </ul>
-</main>
-</body>
-</html>
+</div>
+<?php require __DIR__ . '/../partials/layout-foot.php'; ?>
