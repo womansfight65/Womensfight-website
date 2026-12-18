@@ -8,15 +8,20 @@ require __DIR__ . '/partials/layout-head.php';
 require __DIR__ . '/partials/sidebar.php';
 
 $period = $period ?? 'all';
-$periodLabels = ['all' => 'সব সময়', 'week' => 'গত ৭ দিন', 'month' => 'গত ৩০ দিন'];
+$periodLabels = [
+    'all' => 'লাইফটাইম',
+    'week' => 'সাপ্তাহিক',
+    'month' => 'মাসিক',
+    'year' => 'বাৎসরিক',
+];
 ?>
 <div class="app-main">
   <h1><?= Html::e($workspace->name) ?></h1>
 
   <div class="period-tabs">
-    <a href="/crm-saas/overview?period=all" class="<?= $period === 'all' ? 'active' : '' ?>">সব সময়</a>
-    <a href="/crm-saas/overview?period=week" class="<?= $period === 'week' ? 'active' : '' ?>">গত ৭ দিন</a>
-    <a href="/crm-saas/overview?period=month" class="<?= $period === 'month' ? 'active' : '' ?>">গত ৩০ দিন</a>
+    <?php foreach ($periodLabels as $key => $label): ?>
+      <a href="/crm-saas/overview?period=<?= Html::e($key) ?>" class="<?= $period === $key ? 'active' : '' ?>"><?= Html::e($label) ?></a>
+    <?php endforeach; ?>
   </div>
 
   <h2 class="section-title">লিডের সারাংশ</h2>
@@ -94,34 +99,58 @@ $periodLabels = ['all' => 'সব সময়', 'week' => 'গত ৭ দিন
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <script>
-new Chart(document.getElementById('sourcePieChart'), {
-  type: 'pie',
-  data: {
-    labels: <?= json_encode(array_values($sourceLabels)) ?>,
-    datasets: [{
-      data: <?= json_encode(array_values($sourceCounts)) ?>,
-      backgroundColor: ['#2e7d32', '#1565c0', '#6a1b9a', '#ef6c00', '#8d1b3d'],
-    }],
-  },
-  options: { responsive: true, plugins: { legend: { position: 'bottom' } } },
-});
+(function () {
+  var style = getComputedStyle(document.documentElement);
+  var textColor = style.getPropertyValue('--crm-text').trim() || '#1f1f1f';
+  var gridColor = style.getPropertyValue('--crm-border').trim() || '#e3ddd8';
 
-new Chart(document.getElementById('jobsColumnChart'), {
-  type: 'bar',
-  data: {
-    labels: ['আয় (আদায়)', 'ব্যয়', 'প্রফিট', 'বাকেয়া'],
-    datasets: [{
-      label: 'টাকা (৳)',
-      data: [
-        <?= (float) $jobSummary->totalCollected ?>,
-        <?= (float) $jobSummary->totalExpense ?>,
-        <?= (float) $jobSummary->totalProfit ?>,
-        <?= (float) $jobSummary->totalDue ?>
-      ],
-      backgroundColor: ['#2e7d32', '#8d5524', '#2e7d32', '#b42318'],
-    }],
-  },
-  options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } },
-});
+  Chart.defaults.color = textColor;
+  Chart.defaults.borderColor = gridColor;
+  Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+
+  new Chart(document.getElementById('sourcePieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: <?= json_encode(array_values($sourceLabels)) ?>,
+      datasets: [{
+        data: <?= json_encode(array_values($sourceCounts)) ?>,
+        backgroundColor: ['#2e7d32', '#1565c0', '#6a1b9a', '#ef6c00', '#c2185b'],
+        borderColor: style.getPropertyValue('--crm-card-bg').trim() || '#fff',
+        borderWidth: 2,
+      }],
+    },
+    options: {
+      responsive: true,
+      cutout: '55%',
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } } },
+    },
+  });
+
+  new Chart(document.getElementById('jobsColumnChart'), {
+    type: 'bar',
+    data: {
+      labels: ['আয় (আদায়)', 'ব্যয়', 'প্রফিট', 'বাকেয়া'],
+      datasets: [{
+        label: 'টাকা (৳)',
+        data: [
+          <?= (float) $jobSummary->totalCollected ?>,
+          <?= (float) $jobSummary->totalExpense ?>,
+          <?= (float) $jobSummary->totalProfit ?>,
+          <?= (float) $jobSummary->totalDue ?>
+        ],
+        backgroundColor: ['#2e7d32', '#8d5524', '#1565c0', '#b42318'],
+        borderRadius: 6,
+      }],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor } },
+        x: { grid: { display: false }, ticks: { color: textColor } },
+      },
+    },
+  });
+})();
 </script>
 <?php require __DIR__ . '/partials/layout-foot.php'; ?>

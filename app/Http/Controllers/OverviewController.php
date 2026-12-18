@@ -57,12 +57,16 @@ class OverviewController
     /** @return array{0: ?string, 1: ?string} */
     private function periodRange(string $period): array
     {
-        if ($period !== 'week' && $period !== 'month') {
+        if (!in_array($period, ['week', 'month', 'year'], true)) {
             return [null, null];
         }
 
         $to = new \DateTimeImmutable('tomorrow');
-        $from = $period === 'week' ? $to->modify('-7 days') : $to->modify('-30 days');
+        $from = match ($period) {
+            'week' => $to->modify('-7 days'),
+            'month' => $to->modify('-30 days'),
+            'year' => $to->modify('-365 days'),
+        };
 
         return [$from->format('Y-m-d 00:00:00'), $to->format('Y-m-d 00:00:00')];
     }
