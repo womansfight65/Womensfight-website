@@ -49,46 +49,42 @@ $periodLabels = [
   </div>
 
   <h2 class="section-title">উৎস অনুযায়ী (<?= Html::e($periodLabels[$period]) ?>)</h2>
-  <div class="overview-chart-row">
-    <div class="stat-grid overview-stat-col">
-      <?php foreach ($sourceCounts as $slug => $count): ?>
-        <div class="stat-card accent-green">
-          <div class="stat-value"><?= (int) $count ?></div>
-          <div class="stat-label"><?= Html::e($sourceLabels[$slug]) ?></div>
-        </div>
-      <?php endforeach; ?>
-    </div>
-    <div class="overview-chart-box">
-      <canvas id="sourcePieChart"></canvas>
-    </div>
+  <div class="stat-grid">
+    <?php foreach ($sourceCounts as $slug => $count): ?>
+      <div class="stat-card accent-green">
+        <div class="stat-value"><?= (int) $count ?></div>
+        <div class="stat-label"><?= Html::e($sourceLabels[$slug]) ?></div>
+      </div>
+    <?php endforeach; ?>
+  </div>
+  <div class="overview-chart-box">
+    <canvas id="sourcePieChart"></canvas>
   </div>
 
   <h2 class="section-title">
     কাজের ধরন অনুযায়ী (<?= Html::e($periodLabels[$period]) ?>)
     <a href="/crm-saas/jobs" class="section-link">বিস্তারিত দেখো →</a>
   </h2>
-  <div class="overview-chart-row">
-    <div class="stat-grid overview-stat-col">
-      <div class="stat-card accent-green">
-        <div class="stat-value">৳<?= number_format($jobSummary->totalCollected, 2) ?></div>
-        <div class="stat-label">মোট আয় (আদায়)</div>
-      </div>
-      <div class="stat-card accent-brown">
-        <div class="stat-value">৳<?= number_format($jobSummary->totalExpense, 2) ?></div>
-        <div class="stat-label">মোট ব্যয়</div>
-      </div>
-      <div class="stat-card accent-green">
-        <div class="stat-value">৳<?= number_format($jobSummary->totalProfit, 2) ?></div>
-        <div class="stat-label">মোট প্রফিট</div>
-      </div>
-      <div class="stat-card accent-red">
-        <div class="stat-value">৳<?= number_format($jobSummary->totalDue, 2) ?></div>
-        <div class="stat-label">মোট বাকেয়া</div>
-      </div>
+  <div class="stat-grid">
+    <div class="stat-card accent-green">
+      <div class="stat-value">৳<?= number_format($jobSummary->totalCollected, 2) ?></div>
+      <div class="stat-label">মোট আয় (আদায়)</div>
     </div>
-    <div class="overview-chart-box">
-      <canvas id="jobsColumnChart"></canvas>
+    <div class="stat-card accent-brown">
+      <div class="stat-value">৳<?= number_format($jobSummary->totalExpense, 2) ?></div>
+      <div class="stat-label">মোট ব্যয়</div>
     </div>
+    <div class="stat-card accent-green">
+      <div class="stat-value">৳<?= number_format($jobSummary->totalProfit, 2) ?></div>
+      <div class="stat-label">মোট প্রফিট</div>
+    </div>
+    <div class="stat-card accent-red">
+      <div class="stat-value">৳<?= number_format($jobSummary->totalDue, 2) ?></div>
+      <div class="stat-label">মোট বাকেয়া</div>
+    </div>
+  </div>
+  <div class="overview-chart-box">
+    <canvas id="jobsCurveChart"></canvas>
   </div>
   <?php if ($jobSummary->unpricedCount > 0): ?>
     <p class="muted-note">
@@ -126,8 +122,8 @@ $periodLabels = [
     },
   });
 
-  new Chart(document.getElementById('jobsColumnChart'), {
-    type: 'bar',
+  new Chart(document.getElementById('jobsCurveChart'), {
+    type: 'line',
     data: {
       labels: ['আয় (আদায়)', 'ব্যয়', 'প্রফিট', 'বাকেয়া'],
       datasets: [{
@@ -138,8 +134,13 @@ $periodLabels = [
           <?= (float) $jobSummary->totalProfit ?>,
           <?= (float) $jobSummary->totalDue ?>
         ],
-        backgroundColor: ['#2e7d32', '#8d5524', '#1565c0', '#b42318'],
-        borderRadius: 6,
+        borderColor: '#7a1538',
+        backgroundColor: 'rgba(122, 21, 56, 0.15)',
+        pointBackgroundColor: '#7a1538',
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        tension: 0.4,
+        fill: true,
       }],
     },
     options: {
