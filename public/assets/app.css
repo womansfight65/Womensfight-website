@@ -163,6 +163,12 @@ body {
 
 .overview-chart-box canvas { max-width: 100%; }
 
+.overview-empty-state {
+  margin: 0;
+  padding: 24px 0;
+  text-align: center;
+}
+
 form label {
   display: block;
   margin-bottom: 12px;

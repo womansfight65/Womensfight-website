@@ -14,6 +14,9 @@ $periodLabels = [
     'month' => 'মাসিক',
     'year' => 'বাৎসরিক',
 ];
+
+$sourceTotal = array_sum($sourceCounts);
+$jobHasData = $jobSummary->jobCount > 0;
 ?>
 <div class="app-main">
   <h1><?= Html::e($workspace->name) ?></h1>
@@ -58,7 +61,11 @@ $periodLabels = [
     <?php endforeach; ?>
   </div>
   <div class="overview-chart-box">
-    <canvas id="sourcePieChart"></canvas>
+    <?php if ($sourceTotal > 0): ?>
+      <canvas id="sourcePieChart"></canvas>
+    <?php else: ?>
+      <p class="muted-note overview-empty-state">এখনো কোনো লিড নেই — লিড যোগ করলে এখানে উৎস অনুযায়ী চার্ট দেখা যাবে।</p>
+    <?php endif; ?>
   </div>
 
   <h2 class="section-title">
@@ -84,7 +91,11 @@ $periodLabels = [
     </div>
   </div>
   <div class="overview-chart-box">
-    <canvas id="jobsCurveChart"></canvas>
+    <?php if ($jobHasData): ?>
+      <canvas id="jobsCurveChart"></canvas>
+    <?php else: ?>
+      <p class="muted-note overview-empty-state">এখনো কোনো কাজ যোগ করা হয়নি — কাজ যোগ করলে এখানে আয়/ব্যয়/প্রফিট/বাকেয়ার চার্ট দেখা যাবে।</p>
+    <?php endif; ?>
   </div>
   <?php if ($jobSummary->unpricedCount > 0): ?>
     <p class="muted-note">
@@ -104,54 +115,68 @@ $periodLabels = [
   Chart.defaults.borderColor = gridColor;
   Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
-  new Chart(document.getElementById('sourcePieChart'), {
-    type: 'doughnut',
-    data: {
-      labels: <?= json_encode(array_values($sourceLabels)) ?>,
-      datasets: [{
-        data: <?= json_encode(array_values($sourceCounts)) ?>,
-        backgroundColor: ['#2e7d32', '#1565c0', '#6a1b9a', '#ef6c00', '#c2185b'],
-        borderColor: style.getPropertyValue('--crm-card-bg').trim() || '#fff',
-        borderWidth: 2,
-      }],
-    },
-    options: {
-      responsive: true,
-      cutout: '55%',
-      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } } },
-    },
-  });
-
-  new Chart(document.getElementById('jobsCurveChart'), {
-    type: 'line',
-    data: {
-      labels: ['আয় (আদায়)', 'ব্যয়', 'প্রফিট', 'বাকেয়া'],
-      datasets: [{
-        label: 'টাকা (৳)',
-        data: [
-          <?= (float) $jobSummary->totalCollected ?>,
-          <?= (float) $jobSummary->totalExpense ?>,
-          <?= (float) $jobSummary->totalProfit ?>,
-          <?= (float) $jobSummary->totalDue ?>
-        ],
-        borderColor: '#7a1538',
-        backgroundColor: 'rgba(122, 21, 56, 0.15)',
-        pointBackgroundColor: '#7a1538',
-        pointRadius: 5,
-        pointHoverRadius: 7,
-        tension: 0.4,
-        fill: true,
-      }],
-    },
-    options: {
-      responsive: true,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor } },
-        x: { grid: { display: false }, ticks: { color: textColor } },
+  var sourcePieEl = document.getElementById('sourcePieChart');
+  if (sourcePieEl) {
+    new Chart(sourcePieEl, {
+      type: 'doughnut',
+      data: {
+        labels: <?= json_encode(array_values($sourceLabels)) ?>,
+        datasets: [{
+          data: <?= json_encode(array_values($sourceCounts)) ?>,
+          backgroundColor: ['#2e7d32', '#1565c0', '#6a1b9a', '#ef6c00', '#c2185b'],
+          borderColor: style.getPropertyValue('--crm-card-bg').trim() || '#fff',
+          borderWidth: 2,
+        }],
       },
-    },
-  });
+      options: {
+        responsive: true,
+        cutout: '55%',
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } } },
+      },
+    });
+  }
+
+  var jobsCurveEl = document.getElementById('jobsCurveChart');
+  if (jobsCurveEl) {
+    var jobValues = [
+      <?= (float) $jobSummary->totalCollected ?>,
+      <?= (float) $jobSummary->totalExpense ?>,
+      <?= (float) $jobSummary->totalProfit ?>,
+      <?= (float) $jobSummary->totalDue ?>
+    ];
+    var jobMax = Math.max.apply(null, jobValues);
+
+    new Chart(jobsCurveEl, {
+      type: 'line',
+      data: {
+        labels: ['আয় (আদায়)', 'ব্যয়', 'প্রফিট', 'বাকেয়া'],
+        datasets: [{
+          label: 'টাকা (৳)',
+          data: jobValues,
+          borderColor: '#7a1538',
+          backgroundColor: 'rgba(122, 21, 56, 0.15)',
+          pointBackgroundColor: '#7a1538',
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          tension: 0.4,
+          fill: true,
+        }],
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            suggestedMax: jobMax * 1.2,
+            grid: { color: gridColor },
+            ticks: { color: textColor },
+          },
+          x: { grid: { display: false }, ticks: { color: textColor } },
+        },
+      },
+    });
+  }
 })();
 </script>
 <?php require __DIR__ . '/partials/layout-foot.php'; ?>
