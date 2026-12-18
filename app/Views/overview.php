@@ -10,43 +10,66 @@ require __DIR__ . '/partials/sidebar.php';
 <div class="app-main">
   <h1><?= Html::e($workspace->name) ?></h1>
 
+  <h2 class="section-title">লিডের সারাংশ</h2>
   <div class="stat-grid">
-    <div class="stat-card">
+    <div class="stat-card accent-green">
       <div class="stat-value"><?= (int) $totalLeads ?></div>
-      <div class="stat-label">Total leads</div>
+      <div class="stat-label">মোট লিড</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-value"><?= (int) $newThisWeek ?></div>
-      <div class="stat-label">New this week</div>
-    </div>
-    <div class="stat-card">
+    <div class="stat-card accent-red">
       <div class="stat-value"><?= (int) $newThisMonth ?></div>
-      <div class="stat-label">New this month</div>
+      <div class="stat-label">নতুন লিড (৩০ দিন)</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-value"><?= (int) $totalAccounts ?></div>
-      <div class="stat-label">Accounts</div>
+    <div class="stat-card accent-green">
+      <div class="stat-value"><?= (int) $newToday ?></div>
+      <div class="stat-label">আজকের লিড</div>
+    </div>
+    <div class="stat-card accent-amber">
+      <div class="stat-value"><?= (int) $followUpsToday ?></div>
+      <div class="stat-label">আজকের ফলোআপ</div>
+    </div>
+    <div class="stat-card accent-red">
+      <div class="stat-value"><?= (int) $followUpsOverdue ?></div>
+      <div class="stat-label">সময় পার হওয়া ফলোআপ</div>
     </div>
   </div>
 
-  <h2>Leads by status</h2>
-  <ul>
-    <?php foreach ($byStatus as $status => $count): ?>
-      <li><?= Html::e($status) ?>: <?= (int) $count ?></li>
+  <h2 class="section-title">উৎস অনুযায়ী</h2>
+  <div class="stat-grid">
+    <?php foreach ($sourceCounts as $slug => $count): ?>
+      <div class="stat-card accent-green">
+        <div class="stat-value"><?= (int) $count ?></div>
+        <div class="stat-label"><?= Html::e($sourceLabels[$slug]) ?></div>
+      </div>
     <?php endforeach; ?>
-    <?php if (!$byStatus): ?>
-      <li>No leads yet.</li>
-    <?php endif; ?>
-  </ul>
+  </div>
 
-  <h2>Recent leads</h2>
-  <ul>
-    <?php foreach ($recentLeads as $lead): ?>
-      <li><a href="/crm-saas/leads/show?id=<?= (int) $lead->id ?>"><?= Html::e($lead->name) ?></a> — <?= Html::e($lead->status) ?></li>
-    <?php endforeach; ?>
-    <?php if (!$recentLeads): ?>
-      <li>No leads yet — <a href="/crm-saas/leads">add your first lead</a>.</li>
-    <?php endif; ?>
-  </ul>
+  <h2 class="section-title">
+    কাজের ধরন অনুযায়ী
+    <a href="/crm-saas/jobs" class="section-link">বিস্তারিত দেখো →</a>
+  </h2>
+  <div class="stat-grid">
+    <div class="stat-card accent-green">
+      <div class="stat-value">৳<?= number_format($jobSummary->totalCollected, 2) ?></div>
+      <div class="stat-label">মোট আয় (আদায়)</div>
+    </div>
+    <div class="stat-card accent-brown">
+      <div class="stat-value">৳<?= number_format($jobSummary->totalExpense, 2) ?></div>
+      <div class="stat-label">মোট ব্যয়</div>
+    </div>
+    <div class="stat-card accent-green">
+      <div class="stat-value">৳<?= number_format($jobSummary->totalProfit, 2) ?></div>
+      <div class="stat-label">মোট প্রফিট</div>
+    </div>
+    <div class="stat-card accent-red">
+      <div class="stat-value">৳<?= number_format($jobSummary->totalDue, 2) ?></div>
+      <div class="stat-label">মোট বাকেয়া</div>
+    </div>
+  </div>
+  <?php if ($jobSummary->unpricedCount > 0): ?>
+    <p class="muted-note">
+      <?= (int) $jobSummary->unpricedCount ?> টি কাজে চুক্তির টাকা দেওয়া নেই — সেগুলোর প্রফিট ও বাকেয়া এই হিসাবে ধরা হয়নি।
+    </p>
+  <?php endif; ?>
 </div>
 <?php require __DIR__ . '/partials/layout-foot.php'; ?>

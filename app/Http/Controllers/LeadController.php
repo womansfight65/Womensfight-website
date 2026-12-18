@@ -88,6 +88,11 @@ class LeadController
             $this->leads->addActivity((int) $workspace->id, $leadId, $this->auth->currentUserId(), $note);
         }
 
+        $nextFollowUpDate = trim($_POST['next_follow_up_at'] ?? '');
+        if ($nextFollowUpDate !== '') {
+            $this->leads->setNextFollowUp((int) $workspace->id, $leadId, $nextFollowUpDate . ' 00:00:00');
+        }
+
         $status = trim($_POST['status'] ?? '');
         if ($status !== '') {
             $this->leads->updateStatus((int) $workspace->id, $leadId, $status);

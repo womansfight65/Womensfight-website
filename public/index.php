@@ -14,12 +14,14 @@ $deps = require __DIR__ . '/../wf-lead-crm-backend/app/bootstrap.php';
 use CrmSaas\Accounts\AccountRepository;
 use CrmSaas\Http\Controllers\AccountController;
 use CrmSaas\Http\Controllers\AuthController;
+use CrmSaas\Http\Controllers\JobController;
 use CrmSaas\Http\Controllers\LeadController;
 use CrmSaas\Http\Controllers\OnboardingController;
 use CrmSaas\Http\Controllers\OverviewController;
 use CrmSaas\Http\Controllers\ReportController;
 use CrmSaas\Http\Router;
 use CrmSaas\Http\WorkspaceContext;
+use CrmSaas\Jobs\JobRepository;
 use CrmSaas\Leads\LeadRepository;
 
 $auth = $deps['auth'];
@@ -27,14 +29,16 @@ $workspaces = $deps['workspaces'];
 $entitlements = $deps['entitlements'];
 $leadRepository = new LeadRepository($deps['db']);
 $accountRepository = new AccountRepository($deps['db']);
+$jobRepository = new JobRepository($deps['db']);
 $workspaceContext = new WorkspaceContext($auth, $workspaces);
 
 $authController = new AuthController($auth);
 $onboardingController = new OnboardingController($auth, $workspaces, $entitlements);
-$overviewController = new OverviewController($workspaceContext, $entitlements, $leadRepository, $accountRepository);
+$overviewController = new OverviewController($workspaceContext, $entitlements, $leadRepository, $accountRepository, $jobRepository);
 $leadController = new LeadController($auth, $workspaceContext, $entitlements, $leadRepository, $accountRepository);
 $accountController = new AccountController($auth, $workspaceContext, $entitlements, $accountRepository);
 $reportController = new ReportController($workspaceContext, $entitlements, $leadRepository);
+$jobController = new JobController($auth, $workspaceContext, $entitlements, $jobRepository, $leadRepository, $accountRepository);
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/crm-saas/', PHP_URL_PATH);
 $path = rtrim((string) $path, '/');
@@ -82,5 +86,8 @@ $router->get('/accounts', [$accountController, 'index']);
 $router->post('/accounts/create', [$accountController, 'create']);
 
 $router->get('/reports', [$reportController, 'show']);
+
+$router->get('/jobs', [$jobController, 'index']);
+$router->post('/jobs/create', [$jobController, 'create']);
 
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);

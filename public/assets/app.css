@@ -100,6 +100,32 @@ body {
 .stat-card .stat-value { font-size: 28px; font-weight: 700; }
 .stat-card .stat-label { font-size: 13px; color: #6b6b6b; }
 
+.stat-card.accent-green { border-left: 4px solid #2e7d32; }
+.stat-card.accent-green .stat-value { color: #2e7d32; }
+.stat-card.accent-red { border-left: 4px solid #b42318; }
+.stat-card.accent-red .stat-value { color: #b42318; }
+.stat-card.accent-brown { border-left: 4px solid #8a5a2e; }
+.stat-card.accent-brown .stat-value { color: #8a5a2e; }
+.stat-card.accent-amber { border-left: 4px solid #b8860b; }
+.stat-card.accent-amber .stat-value { color: #b8860b; }
+
+.muted-note { font-size: 13px; color: #6b6b6b; }
+
+.section-title {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b6b6b;
+  border-left: 3px solid var(--crm-primary);
+  padding-left: 10px;
+  margin: 32px 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-link { font-size: 13px; text-transform: none; letter-spacing: normal; color: var(--crm-primary); text-decoration: none; }
+
 .period-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
 
 .period-tabs a {

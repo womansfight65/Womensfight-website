@@ -1,5 +1,6 @@
 <?php
 
+use CrmSaas\Leads\LeadSources;
 use SaasCore\Support\Html;
 
 $title = 'Leads';
@@ -11,6 +12,7 @@ $accountNames = [];
 foreach ($accounts as $account) {
     $accountNames[(int) $account->id] = $account->name;
 }
+$sourceLabels = LeadSources::labels();
 ?>
 <div class="app-main">
   <h1>Leads</h1>
@@ -20,7 +22,12 @@ foreach ($accounts as $account) {
     <input type="text" name="name" placeholder="Name" required>
     <input type="email" name="email" placeholder="Email">
     <input type="text" name="phone" placeholder="Phone">
-    <input type="text" name="source" placeholder="Source">
+    <select name="source">
+      <option value="">উৎস বেছে নাও</option>
+      <?php foreach ($sourceLabels as $slug => $label): ?>
+        <option value="<?= Html::e($slug) ?>"><?= Html::e($label) ?></option>
+      <?php endforeach; ?>
+    </select>
     <select name="account_id">
       <option value="">No account</option>
       <?php foreach ($accounts as $account): ?>
@@ -32,7 +39,7 @@ foreach ($accounts as $account) {
 
   <table class="lead-table">
     <thead>
-      <tr><th>Name</th><th>Account</th><th>Email</th><th>Phone</th><th>Status</th><th>Created</th></tr>
+      <tr><th>Name</th><th>Account</th><th>Email</th><th>Phone</th><th>Source</th><th>Status</th><th>Created</th></tr>
     </thead>
     <tbody>
       <?php foreach ($leads as $lead): ?>
@@ -41,12 +48,13 @@ foreach ($accounts as $account) {
           <td><?= Html::e($accountNames[(int) ($lead->account_id ?? 0)] ?? '') ?></td>
           <td><?= Html::e($lead->email ?? '') ?></td>
           <td><?= Html::e($lead->phone ?? '') ?></td>
+          <td><?= Html::e($lead->source ? ($sourceLabels[$lead->source] ?? $lead->source) : '') ?></td>
           <td><?= Html::e($lead->status) ?></td>
           <td><?= Html::e($lead->created_at) ?></td>
         </tr>
       <?php endforeach; ?>
       <?php if (!$leads): ?>
-        <tr><td colspan="6">No leads yet.</td></tr>
+        <tr><td colspan="7">No leads yet.</td></tr>
       <?php endif; ?>
     </tbody>
   </table>

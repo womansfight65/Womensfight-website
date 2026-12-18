@@ -48,6 +48,12 @@ class LeadRepository
         $stmt->execute([$status, $workspaceId, $leadId]);
     }
 
+    public function setNextFollowUp(int $workspaceId, int $leadId, ?string $nextFollowUpAt): void
+    {
+        $stmt = $this->db->prepare('UPDATE crm_leads SET next_follow_up_at = ? WHERE workspace_id = ? AND id = ?');
+        $stmt->execute([$nextFollowUpAt, $workspaceId, $leadId]);
+    }
+
     /** @return object[] */
     public function activitiesFor(int $workspaceId, int $leadId): array
     {
@@ -111,5 +117,48 @@ class LeadRepository
             $counts[$row->source] = (int) $row->total;
         }
         return $counts;
+    }
+
+    /** @return array<string,int> one of the 6 fixed LeadSources slugs => all-time count */
+    public function countBySourceFixed(int $workspaceId): array
+    {
+        $counts = array_fill_keys(array_keys(LeadSources::labels()), 0);
+
+        $stmt = $this->db->prepare('SELECT source, COUNT(*) AS total FROM crm_leads WHERE workspace_id = ? GROUP BY source');
+        $stmt->execute([$workspaceId]);
+        foreach ($stmt->fetchAll() as $row) {
+            $slug = array_key_exists($row->source ?? '', $counts) ? $row->source : LeadSources::REFERRAL;
+            $counts[$slug] += (int) $row->total;
+        }
+        return $counts;
+    }
+
+    public function countCreatedToday(int $workspaceId): int
+    {
+        $todayStart = (new \DateTimeImmutable('today'))->format('Y-m-d 00:00:00');
+        $tomorrowStart = (new \DateTimeImmutable('tomorrow'))->format('Y-m-d 00:00:00');
+        return count($this->forWorkspaceBetween($workspaceId, $todayStart, $tomorrowStart));
+    }
+
+    public function countFollowUpsToday(int $workspaceId): int
+    {
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM crm_leads
+             WHERE workspace_id = ? AND status NOT IN ('won', 'lost')
+               AND next_follow_up_at >= CURDATE() AND next_follow_up_at < CURDATE() + INTERVAL 1 DAY"
+        );
+        $stmt->execute([$workspaceId]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function countFollowUpsOverdue(int $workspaceId): int
+    {
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM crm_leads
+             WHERE workspace_id = ? AND status NOT IN ('won', 'lost')
+               AND next_follow_up_at IS NOT NULL AND next_follow_up_at < CURDATE()"
+        );
+        $stmt->execute([$workspaceId]);
+        return (int) $stmt->fetchColumn();
     }
 }

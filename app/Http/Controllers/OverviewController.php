@@ -4,7 +4,9 @@ namespace CrmSaas\Http\Controllers;
 
 use CrmSaas\Accounts\AccountRepository;
 use CrmSaas\Http\WorkspaceContext;
+use CrmSaas\Jobs\JobRepository;
 use CrmSaas\Leads\LeadRepository;
+use CrmSaas\Leads\LeadSources;
 use SaasCore\Entitlements\Entitlements;
 
 class OverviewController
@@ -13,7 +15,8 @@ class OverviewController
         private WorkspaceContext $workspaceContext,
         private Entitlements $entitlements,
         private LeadRepository $leads,
-        private AccountRepository $accounts
+        private AccountRepository $accounts,
+        private JobRepository $jobs
     ) {
     }
 
@@ -27,17 +30,22 @@ class OverviewController
             return;
         }
 
-        $totalLeads = $this->leads->countForWorkspace((int) $workspace->id);
-        $totalAccounts = $this->accounts->countForWorkspace((int) $workspace->id);
-        $byStatus = $this->leads->countByStatus((int) $workspace->id);
+        $workspaceId = (int) $workspace->id;
 
-        $weekStart = (new \DateTimeImmutable('tomorrow'))->modify('-7 days')->format('Y-m-d 00:00:00');
+        $totalLeads = $this->leads->countForWorkspace($workspaceId);
+        $totalAccounts = $this->accounts->countForWorkspace($workspaceId);
+
         $monthStart = (new \DateTimeImmutable('tomorrow'))->modify('-30 days')->format('Y-m-d 00:00:00');
         $now = (new \DateTimeImmutable('tomorrow'))->format('Y-m-d 00:00:00');
+        $newThisMonth = count($this->leads->forWorkspaceBetween($workspaceId, $monthStart, $now));
+        $newToday = $this->leads->countCreatedToday($workspaceId);
+        $followUpsToday = $this->leads->countFollowUpsToday($workspaceId);
+        $followUpsOverdue = $this->leads->countFollowUpsOverdue($workspaceId);
 
-        $newThisWeek = count($this->leads->forWorkspaceBetween((int) $workspace->id, $weekStart, $now));
-        $newThisMonth = count($this->leads->forWorkspaceBetween((int) $workspace->id, $monthStart, $now));
-        $recentLeads = array_slice($this->leads->forWorkspace((int) $workspace->id), 0, 5);
+        $sourceCounts = $this->leads->countBySourceFixed($workspaceId);
+        $sourceLabels = LeadSources::labels();
+
+        $jobSummary = $this->jobs->summaryBetween($workspaceId, null, null);
 
         require __DIR__ . '/../../Views/overview.php';
     }

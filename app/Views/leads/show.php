@@ -1,5 +1,6 @@
 <?php
 
+use CrmSaas\Leads\LeadSources;
 use SaasCore\Support\Html;
 
 $title = $lead->name;
@@ -13,7 +14,8 @@ require __DIR__ . '/../partials/sidebar.php';
   <p>
     <?= Html::e($lead->email ?? '') ?>
     <?= $lead->phone ? ' · ' . Html::e($lead->phone) : '' ?>
-    <?= $lead->source ? ' · source: ' . Html::e($lead->source) : '' ?>
+    <?= $lead->source ? ' · উৎস: ' . Html::e(LeadSources::label($lead->source)) : '' ?>
+    <?= $lead->next_follow_up_at ? ' · পরবর্তী ফলোআপ: ' . Html::e($lead->next_follow_up_at) : '' ?>
   </p>
 
   <form method="post" action="/crm-saas/leads/activity" class="lead-activity-form">
@@ -25,6 +27,9 @@ require __DIR__ . '/../partials/sidebar.php';
           <option value="<?= Html::e($status) ?>" <?= $status === $lead->status ? 'selected' : '' ?>><?= Html::e($status) ?></option>
         <?php endforeach; ?>
       </select>
+    </label>
+    <label>পরবর্তী ফলোআপ তারিখ
+      <input type="date" name="next_follow_up_at" value="<?= $lead->next_follow_up_at ? Html::e(substr($lead->next_follow_up_at, 0, 10)) : '' ?>">
     </label>
     <label>Note<textarea name="note" rows="3"></textarea></label>
     <button type="submit">Save</button>
