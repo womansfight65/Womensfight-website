@@ -108,6 +108,7 @@ $router->post('/jobs/delete', [$jobController, 'delete']);
 
 $router->get('/tasks', [$taskController, 'index']);
 $router->post('/tasks/create', [$taskController, 'create']);
+$router->post('/tasks/update', [$taskController, 'update']);
 $router->post('/tasks/move', [$taskController, 'move']);
 $router->post('/tasks/delete', [$taskController, 'delete']);
 

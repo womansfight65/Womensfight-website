@@ -7,7 +7,10 @@
     lead_created: ['success', 'নতুন অর্ডার/লিড যোগ হয়েছে।'],
     lead_updated: ['success', 'লিড আপডেট হয়েছে।'],
     lead_deleted: ['success', 'লিড ডিলিট হয়েছে।'],
-    lead_converted: ['success', 'লিড সফলভাবে কাস্টমারে রূপান্তরিত হয়েছে।']
+    lead_converted: ['success', 'লিড সফলভাবে কাস্টমারে রূপান্তরিত হয়েছে।'],
+    task_created: ['success', 'নতুন কাজ যুক্ত হয়েছে।'],
+    task_updated: ['success', 'কাজ আপডেট হয়েছে।'],
+    task_deleted: ['success', 'কাজ ডিলিট হয়েছে।']
   };
   var params = new URLSearchParams(window.location.search);
   var code = params.get('msg');
