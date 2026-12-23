@@ -16,7 +16,12 @@ $periodLabels = [
 ];
 
 $sourceTotal = array_sum($sourceCounts);
-$jobHasData = $jobSummary->jobCount > 0;
+$jobHasData = $jobSummary->jobCount > 0 && (
+    $jobSummary->totalCollected > 0
+    || $jobSummary->totalExpense > 0
+    || $jobSummary->totalProfit != 0
+    || $jobSummary->totalDue != 0
+);
 
 function wfRelativeTime(string $datetime): string
 {
@@ -242,6 +247,8 @@ function wfRelativeTime(string $datetime): string
     </div>
     <?php if ($jobHasData): ?>
       <canvas id="jobsCurveChart" height="90"></canvas>
+    <?php elseif ($jobSummary->jobCount > 0): ?>
+      <p class="muted-note overview-empty-state">এই কাজগুলোতে এখনো টাকার হিসাব (আয়/ব্যয়) যোগ করা হয়নি — যোগ করলে এখানে চার্ট দেখা যাবে।</p>
     <?php else: ?>
       <p class="muted-note overview-empty-state">এখনো কোনো কাজ যোগ করা হয়নি — কাজ যোগ করলে এখানে আয়/ব্যয়/প্রফিট/বাকেয়ার চার্ট দেখা যাবে।</p>
     <?php endif; ?>
