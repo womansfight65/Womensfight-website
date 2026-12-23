@@ -3,7 +3,7 @@
 use CrmSaas\Tasks\TaskRepository;
 use SaasCore\Support\Html;
 
-$title = 'প্রতিদিনের কাজ';
+$title = 'Todo List';
 $activeNav = 'tasks';
 require __DIR__ . '/../partials/layout-head.php';
 require __DIR__ . '/../partials/sidebar.php';
@@ -55,7 +55,7 @@ function wfTaskDueChip(?string $dueDate, string $today): array
 <div class="app-main">
   <div class="dash-header">
     <div>
-      <h1>প্রতিদিনের কাজ</h1>
+      <h1>Todo List</h1>
       <p>আজকের কাজ, মোবাইল/WhatsApp/মেসেঞ্জার মেসেজ করার রিমাইন্ডার — সব এক জায়গায়।</p>
     </div>
   </div>

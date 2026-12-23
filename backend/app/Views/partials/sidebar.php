@@ -10,7 +10,7 @@ $activeNav = $activeNav ?? '';
 
       <div class="sidebar-group">
         <div class="app-sidebar-section">প্রতিদিনের কাজ</div>
-        <a href="/crm-saas/tasks" class="<?= $activeNav === 'tasks' ? 'active' : '' ?>">🗒️ কাজ ও মেসেজ</a>
+        <a href="/crm-saas/tasks" class="<?= $activeNav === 'tasks' ? 'active' : '' ?>">🗒️ Todo List</a>
       </div>
 
       <div class="sidebar-group">
