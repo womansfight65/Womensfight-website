@@ -85,6 +85,45 @@ function wfRelativeTime(string $datetime): string
   <div class="panel">
     <div class="panel-header">
       <div>
+        <p class="panel-title">কাজের ধরন অনুযায়ী (<?= Html::e($periodLabels[$period]) ?>)</p>
+      </div>
+      <a href="/crm-saas/jobs" class="section-link">বিস্তারিত দেখো →</a>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card accent-green">
+        <div class="stat-value">৳<?= number_format($jobSummary->totalCollected, 2) ?></div>
+        <div class="stat-label">মোট আয় (আদায়)</div>
+      </div>
+      <div class="stat-card accent-brown">
+        <div class="stat-value">৳<?= number_format($jobSummary->totalExpense, 2) ?></div>
+        <div class="stat-label">মোট ব্যয়</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-value">৳<?= number_format($jobSummary->totalProfit, 2) ?></div>
+        <div class="stat-label">মোট প্রফিট</div>
+      </div>
+      <div class="stat-card accent-red">
+        <div class="stat-value">৳<?= number_format($jobSummary->totalDue, 2) ?></div>
+        <div class="stat-label">মোট বাকেয়া</div>
+      </div>
+    </div>
+    <?php if ($jobHasData): ?>
+      <canvas id="jobsCurveChart" height="90"></canvas>
+    <?php elseif ($jobSummary->jobCount > 0): ?>
+      <p class="muted-note overview-empty-state">এই কাজগুলোতে এখনো টাকার হিসাব (আয়/ব্যয়) যোগ করা হয়নি — যোগ করলে এখানে চার্ট দেখা যাবে।</p>
+    <?php else: ?>
+      <p class="muted-note overview-empty-state">এখনো কোনো কাজ যোগ করা হয়নি — কাজ যোগ করলে এখানে আয়/ব্যয়/প্রফিট/বাকেয়ার চার্ট দেখা যাবে।</p>
+    <?php endif; ?>
+    <?php if ($jobSummary->unpricedCount > 0): ?>
+      <p class="muted-note">
+        <?= (int) $jobSummary->unpricedCount ?> টি কাজে চুক্তির টাকা দেওয়া নেই — সেগুলোর প্রফিট ও বাকেয়া এই হিসাবে ধরা হয়নি।
+      </p>
+    <?php endif; ?>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
         <p class="panel-title">দৈনিক আয়</p>
         <p class="panel-subtitle">প্রতিদিন যে টাকা এলো, আর যত কাজ যোগ হলো</p>
       </div>
@@ -218,45 +257,6 @@ function wfRelativeTime(string $datetime): string
         <p class="muted-note overview-empty-state">কোনো ফলোআপের মেয়াদ পার হয়নি।</p>
       <?php endif; ?>
     </div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-header">
-      <div>
-        <p class="panel-title">কাজের ধরন অনুযায়ী (<?= Html::e($periodLabels[$period]) ?>)</p>
-      </div>
-      <a href="/crm-saas/jobs" class="section-link">বিস্তারিত দেখো →</a>
-    </div>
-    <div class="stat-grid">
-      <div class="stat-card accent-green">
-        <div class="stat-value">৳<?= number_format($jobSummary->totalCollected, 2) ?></div>
-        <div class="stat-label">মোট আয় (আদায়)</div>
-      </div>
-      <div class="stat-card accent-brown">
-        <div class="stat-value">৳<?= number_format($jobSummary->totalExpense, 2) ?></div>
-        <div class="stat-label">মোট ব্যয়</div>
-      </div>
-      <div class="stat-card accent-green">
-        <div class="stat-value">৳<?= number_format($jobSummary->totalProfit, 2) ?></div>
-        <div class="stat-label">মোট প্রফিট</div>
-      </div>
-      <div class="stat-card accent-red">
-        <div class="stat-value">৳<?= number_format($jobSummary->totalDue, 2) ?></div>
-        <div class="stat-label">মোট বাকেয়া</div>
-      </div>
-    </div>
-    <?php if ($jobHasData): ?>
-      <canvas id="jobsCurveChart" height="90"></canvas>
-    <?php elseif ($jobSummary->jobCount > 0): ?>
-      <p class="muted-note overview-empty-state">এই কাজগুলোতে এখনো টাকার হিসাব (আয়/ব্যয়) যোগ করা হয়নি — যোগ করলে এখানে চার্ট দেখা যাবে।</p>
-    <?php else: ?>
-      <p class="muted-note overview-empty-state">এখনো কোনো কাজ যোগ করা হয়নি — কাজ যোগ করলে এখানে আয়/ব্যয়/প্রফিট/বাকেয়ার চার্ট দেখা যাবে।</p>
-    <?php endif; ?>
-    <?php if ($jobSummary->unpricedCount > 0): ?>
-      <p class="muted-note">
-        <?= (int) $jobSummary->unpricedCount ?> টি কাজে চুক্তির টাকা দেওয়া নেই — সেগুলোর প্রফিট ও বাকেয়া এই হিসাবে ধরা হয়নি।
-      </p>
-    <?php endif; ?>
   </div>
 
   <div class="panel">
