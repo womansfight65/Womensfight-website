@@ -170,9 +170,14 @@ class JobController
         return $workspace;
     }
 
-    /** কাজের হিসাব (Jobs) is financial data — only owner/admin/manager may see or touch it. */
+    /** কাজের হিসাব (Jobs) is financial data — only owner/admin/manager may see or touch it, and only if the module is enabled. */
     private function requireFinancialAccess(object $workspace): string
     {
+        if (!\CrmSaas\Workspaces\Modules::isEnabled($workspace, \CrmSaas\Workspaces\Modules::JOBS)) {
+            http_response_code(404);
+            exit('এই মডিউলটি আপনার ওয়ার্কস্পেসে বন্ধ করা আছে।');
+        }
+
         $role = $this->workspaceContext->currentRole($workspace);
         if (!\CrmSaas\Team\Roles::can($role, 'view_financials')) {
             http_response_code(403);

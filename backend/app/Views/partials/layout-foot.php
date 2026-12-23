@@ -13,7 +13,9 @@
     task_deleted: ['success', 'কাজ ডিলিট হয়েছে।'],
     team_member_added: ['success', 'টিম মেম্বার যোগ হয়েছে।'],
     team_role_updated: ['success', 'রোল আপডেট হয়েছে।'],
-    team_member_removed: ['success', 'টিম মেম্বার সরানো হয়েছে।']
+    team_member_removed: ['success', 'টিম মেম্বার সরানো হয়েছে।'],
+    settings_profile_updated: ['success', 'বিজনেস প্রোফাইল আপডেট হয়েছে।'],
+    settings_modules_updated: ['success', 'মডিউল সেটিংস আপডেট হয়েছে।']
   };
   var params = new URLSearchParams(window.location.search);
   var code = params.get('msg');

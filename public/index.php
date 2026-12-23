@@ -20,6 +20,7 @@ use CrmSaas\Http\Controllers\LeadController;
 use CrmSaas\Http\Controllers\OnboardingController;
 use CrmSaas\Http\Controllers\OverviewController;
 use CrmSaas\Http\Controllers\ReportController;
+use CrmSaas\Http\Controllers\SettingsController;
 use CrmSaas\Http\Controllers\TaskController;
 use CrmSaas\Http\Controllers\TeamController;
 use CrmSaas\Http\Router;
@@ -46,6 +47,7 @@ $reportController = new ReportController($workspaceContext, $entitlements, $lead
 $jobController = new JobController($auth, $workspaceContext, $entitlements, $jobRepository, $leadRepository, $accountRepository);
 $taskController = new TaskController($auth, $workspaceContext, $entitlements, $taskRepository, $leadRepository);
 $teamController = new TeamController($auth, $workspaceContext, $entitlements, $workspaces);
+$settingsController = new SettingsController($auth, $workspaceContext, $entitlements, $workspaces);
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/crm-saas/', PHP_URL_PATH);
 $path = rtrim((string) $path, '/');
@@ -118,5 +120,9 @@ $router->get('/team', [$teamController, 'index']);
 $router->post('/team/add', [$teamController, 'add']);
 $router->post('/team/role', [$teamController, 'updateRole']);
 $router->post('/team/remove', [$teamController, 'remove']);
+
+$router->get('/settings', [$settingsController, 'index']);
+$router->post('/settings/profile', [$settingsController, 'updateProfile']);
+$router->post('/settings/modules', [$settingsController, 'updateModules']);
 
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);

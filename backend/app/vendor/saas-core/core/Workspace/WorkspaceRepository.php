@@ -86,6 +86,29 @@ class WorkspaceRepository {
 			->execute( array( $workspaceId, $userId ) );
 	}
 
+	/** @param array{name:string,business_category:?string,address:?string,phone:?string,email:?string,website:?string,logo_url:?string} $fields */
+	public function updateProfile( int $workspaceId, array $fields ): void {
+		$this->db->prepare(
+			'UPDATE workspaces SET name = ?, business_category = ?, address = ?, phone = ?, email = ?, website = ?, logo_url = ? WHERE id = ?'
+		)->execute(
+			array(
+				$fields['name'],
+				$fields['business_category'],
+				$fields['address'],
+				$fields['phone'],
+				$fields['email'],
+				$fields['website'],
+				$fields['logo_url'],
+				$workspaceId,
+			)
+		);
+	}
+
+	public function updateDisabledModules( int $workspaceId, string $disabledModulesCsv ): void {
+		$this->db->prepare( 'UPDATE workspaces SET disabled_modules = ? WHERE id = ?' )
+			->execute( array( $disabledModulesCsv, $workspaceId ) );
+	}
+
 	public function create( string $name, int $ownerUserId ): int {
 		$slug = $this->slugify( $name ) . '-' . $ownerUserId . '-' . bin2hex( random_bytes( 2 ) );
 

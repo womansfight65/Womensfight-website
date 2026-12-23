@@ -24,6 +24,11 @@ class ReportController
             exit('Your WF-Lead CRM subscription is not active for this workspace.');
         }
 
+        if (!\CrmSaas\Workspaces\Modules::isEnabled($workspace, \CrmSaas\Workspaces\Modules::REPORTS)) {
+            http_response_code(404);
+            exit('এই মডিউলটি আপনার ওয়ার্কস্পেসে বন্ধ করা আছে।');
+        }
+
         $period = ($_GET['period'] ?? 'month') === 'week' ? 'week' : 'month';
         $to = new \DateTimeImmutable('tomorrow');
         $from = $period === 'week' ? $to->modify('-7 days') : $to->modify('-30 days');

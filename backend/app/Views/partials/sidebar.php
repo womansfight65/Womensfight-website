@@ -2,9 +2,13 @@
 /** @var string $activeNav set by the calling view: overview|tasks|leads|jobs|accounts|reports|team */
 $activeNav = $activeNav ?? '';
 /** @var string $currentRole normalized owner/admin/manager/employee role, set by the controller */
+/** @var object|null $workspace set by the controller, used only to read disabled_modules here */
 $currentRole = \CrmSaas\Team\Roles::normalize($currentRole ?? null);
 $canViewFinancials = \CrmSaas\Team\Roles::can($currentRole, 'view_financials');
 $canManageTeam = \CrmSaas\Team\Roles::can($currentRole, 'manage_team');
+$canManageSettings = \CrmSaas\Team\Roles::can($currentRole, 'manage_settings');
+$jobsModuleOn = \CrmSaas\Workspaces\Modules::isEnabled($workspace ?? null, \CrmSaas\Workspaces\Modules::JOBS);
+$reportsModuleOn = \CrmSaas\Workspaces\Modules::isEnabled($workspace ?? null, \CrmSaas\Workspaces\Modules::REPORTS);
 
 /** Minimal inline line-icon set (Lucide-style), stroke="currentColor" so it inherits nav link color. */
 function wfIcon(string $name): string
@@ -62,20 +66,27 @@ function wfIcon(string $name): string
         <a href="/crm-saas/leads#add-lead-form" data-label="Lead যোগ করুন"><?= wfIcon('plus') ?><span class="nav-label">Lead যোগ করুন</span></a>
         <a href="/crm-saas/leads" class="<?= $activeNav === 'leads' ? 'active' : '' ?>" data-label="অর্ডার / লিড"><?= wfIcon('file-text') ?><span class="nav-label">অর্ডার / লিড</span></a>
         <a href="/crm-saas/accounts" class="<?= $activeNav === 'accounts' ? 'active' : '' ?>" data-label="কাস্টমার তালিকা"><?= wfIcon('users') ?><span class="nav-label">কাস্টমার তালিকা</span></a>
-        <?php if ($canViewFinancials): ?>
+        <?php if ($canViewFinancials && $jobsModuleOn): ?>
           <a href="/crm-saas/jobs" class="<?= $activeNav === 'jobs' ? 'active' : '' ?>" data-label="কাজের হিসাব"><?= wfIcon('briefcase') ?><span class="nav-label">কাজের হিসাব</span></a>
         <?php endif; ?>
       </div>
 
-      <div class="sidebar-group">
-        <div class="app-sidebar-section">রিপোর্ট</div>
-        <a href="/crm-saas/reports" class="<?= $activeNav === 'reports' ? 'active' : '' ?>" data-label="রিপোর্ট"><?= wfIcon('bar-chart') ?><span class="nav-label">রিপোর্ট</span></a>
-      </div>
+      <?php if ($reportsModuleOn): ?>
+        <div class="sidebar-group">
+          <div class="app-sidebar-section">রিপোর্ট</div>
+          <a href="/crm-saas/reports" class="<?= $activeNav === 'reports' ? 'active' : '' ?>" data-label="রিপোর্ট"><?= wfIcon('bar-chart') ?><span class="nav-label">রিপোর্ট</span></a>
+        </div>
+      <?php endif; ?>
 
-      <?php if ($canManageTeam): ?>
+      <?php if ($canManageTeam || $canManageSettings): ?>
         <div class="sidebar-group">
           <div class="app-sidebar-section">সেটিংস</div>
-          <a href="/crm-saas/team" class="<?= $activeNav === 'team' ? 'active' : '' ?>" data-label="টিম"><?= wfIcon('shield') ?><span class="nav-label">টিম</span></a>
+          <?php if ($canManageSettings): ?>
+            <a href="/crm-saas/settings" class="<?= $activeNav === 'settings' ? 'active' : '' ?>" data-label="বিজনেস সেটিংস"><?= wfIcon('briefcase') ?><span class="nav-label">বিজনেস সেটিংস</span></a>
+          <?php endif; ?>
+          <?php if ($canManageTeam): ?>
+            <a href="/crm-saas/team" class="<?= $activeNav === 'team' ? 'active' : '' ?>" data-label="টিম"><?= wfIcon('shield') ?><span class="nav-label">টিম</span></a>
+          <?php endif; ?>
         </div>
       <?php endif; ?>
     </nav>
