@@ -26,6 +26,13 @@ class LeadRepository
         return $lead !== false ? $lead : null;
     }
 
+    /**
+     * $fields (all optional, same keys for create() and update()):
+     * alt_phone, company_name, requirements, interest_level, priority,
+     * product_price, discount, paid_amount, payment_method, payment_status,
+     * assigned_user_id, notes, special_instructions.
+     * total_amount/due_amount are always computed from product_price/discount/paid_amount.
+     */
     public function create(
         int $workspaceId,
         int $createdByUserId,
@@ -37,13 +44,28 @@ class LeadRepository
         ?string $address = null,
         ?string $productName = null,
         ?string $orderDate = null,
-        ?string $deliveryDate = null
+        ?string $deliveryDate = null,
+        array $fields = []
     ): int {
+        [$totalAmount, $dueAmount] = $this->computeAmounts($fields);
+
         $stmt = $this->db->prepare(
-            'INSERT INTO crm_leads (workspace_id, account_id, name, email, phone, address, source, product_name, order_date, delivery_date, created_by_user_id)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO crm_leads
+                (workspace_id, account_id, name, email, phone, alt_phone, address, company_name, source,
+                 product_name, requirements, interest_level, priority, order_date, delivery_date,
+                 product_price, discount, total_amount, paid_amount, due_amount, payment_method, payment_status,
+                 next_follow_up_at, assigned_user_id, notes, special_instructions, created_by_user_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
-        $stmt->execute([$workspaceId, $accountId, $name, $email, $phone, $address, $source, $productName, $orderDate, $deliveryDate, $createdByUserId]);
+        $stmt->execute([
+            $workspaceId, $accountId, $name, $email, $phone, $fields['alt_phone'] ?? null, $address,
+            $fields['company_name'] ?? null, $source, $productName, $fields['requirements'] ?? null,
+            $fields['interest_level'] ?? null, $fields['priority'] ?? 'medium', $orderDate, $deliveryDate,
+            $fields['product_price'] ?? null, $fields['discount'] ?? 0, $totalAmount, $fields['paid_amount'] ?? 0,
+            $dueAmount, $fields['payment_method'] ?? null, $fields['payment_status'] ?? 'unpaid',
+            $fields['next_follow_up_at'] ?? null, $fields['assigned_user_id'] ?? null, $fields['notes'] ?? null,
+            $fields['special_instructions'] ?? null, $createdByUserId,
+        ]);
         return (int) $this->db->lastInsertId();
     }
 
@@ -64,13 +86,56 @@ class LeadRepository
         ?string $address = null,
         ?string $productName = null,
         ?string $orderDate = null,
-        ?string $deliveryDate = null
+        ?string $deliveryDate = null,
+        array $fields = []
     ): void {
+        [$totalAmount, $dueAmount] = $this->computeAmounts($fields);
+
         $stmt = $this->db->prepare(
-            'UPDATE crm_leads SET name = ?, email = ?, phone = ?, address = ?, source = ?, product_name = ?, order_date = ?, delivery_date = ?, account_id = ?
+            'UPDATE crm_leads SET
+                name = ?, email = ?, phone = ?, alt_phone = ?, address = ?, company_name = ?, source = ?,
+                product_name = ?, requirements = ?, interest_level = ?, priority = ?, order_date = ?, delivery_date = ?,
+                product_price = ?, discount = ?, total_amount = ?, paid_amount = ?, due_amount = ?,
+                payment_method = ?, payment_status = ?, next_follow_up_at = ?, assigned_user_id = ?, notes = ?,
+                special_instructions = ?, account_id = ?
              WHERE workspace_id = ? AND id = ?'
         );
-        $stmt->execute([$name, $email, $phone, $address, $source, $productName, $orderDate, $deliveryDate, $accountId, $workspaceId, $leadId]);
+        $stmt->execute([
+            $name, $email, $phone, $fields['alt_phone'] ?? null, $address, $fields['company_name'] ?? null, $source,
+            $productName, $fields['requirements'] ?? null, $fields['interest_level'] ?? null, $fields['priority'] ?? 'medium',
+            $orderDate, $deliveryDate, $fields['product_price'] ?? null, $fields['discount'] ?? 0, $totalAmount,
+            $fields['paid_amount'] ?? 0, $dueAmount, $fields['payment_method'] ?? null, $fields['payment_status'] ?? 'unpaid',
+            $fields['next_follow_up_at'] ?? null, $fields['assigned_user_id'] ?? null, $fields['notes'] ?? null,
+            $fields['special_instructions'] ?? null, $accountId, $workspaceId, $leadId,
+        ]);
+    }
+
+    /** @return array{0: ?float, 1: ?float} [total_amount, due_amount] computed from price/discount/paid */
+    private function computeAmounts(array $fields): array
+    {
+        if (!isset($fields['product_price']) || $fields['product_price'] === null || $fields['product_price'] === '') {
+            return [null, null];
+        }
+        $price = (float) $fields['product_price'];
+        $discount = (float) ($fields['discount'] ?? 0);
+        $paid = (float) ($fields['paid_amount'] ?? 0);
+        $total = max(0, $price - $discount);
+        $due = max(0, $total - $paid);
+        return [$total, $due];
+    }
+
+    /** @return object[] id, name — workspace members eligible for lead assignment */
+    public function workspaceMembers(int $workspaceId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT u.id, u.name
+             FROM workspace_members m
+             INNER JOIN users u ON u.id = m.user_id
+             WHERE m.workspace_id = ?
+             ORDER BY u.name ASC'
+        );
+        $stmt->execute([$workspaceId]);
+        return $stmt->fetchAll();
     }
 
     public function linkAccount(int $workspaceId, int $leadId, int $accountId): void

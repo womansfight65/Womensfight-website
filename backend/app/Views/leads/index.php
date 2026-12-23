@@ -148,47 +148,7 @@ $pendingOrders = $statusCounts['new'] ?? 0;
     <form method="post" action="/crm-saas/leads/create" id="add-lead-form" onsubmit="return wfSubmitLeadForm(this);">
       <div class="drawer-body">
         <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">
-
-        <div class="drawer-section-title">কাস্টমারের তথ্য</div>
-        <label>নাম<span class="required-mark">*</span>
-          <input type="text" name="name" required placeholder="কাস্টমারের পূর্ণ নাম">
-        </label>
-        <label>মোবাইল নম্বর<span class="required-mark">*</span>
-          <input type="tel" name="phone" required placeholder="01XXXXXXXXX">
-        </label>
-        <label>ইমেইল (ঐচ্ছিক)
-          <input type="email" name="email" placeholder="example@mail.com">
-        </label>
-        <label>ঠিকানা
-          <input type="text" name="address" placeholder="ঠিকানা লিখুন">
-        </label>
-
-        <div class="drawer-section-title">অর্ডারের তথ্য</div>
-        <label>লিডের উৎস
-          <select name="source">
-            <option value="">উৎস বেছে নাও</option>
-            <?php foreach ($sourceLabels as $slug => $label): ?>
-              <option value="<?= Html::e($slug) ?>"><?= Html::e($label) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </label>
-        <label>প্রোডাক্ট / সার্ভিস
-          <input type="text" name="product_name" placeholder="কোন প্রোডাক্ট/সার্ভিস নিবে">
-        </label>
-        <label>অর্ডারের তারিখ
-          <input type="date" name="order_date">
-        </label>
-        <label>ডেলিভারির তারিখ
-          <input type="date" name="delivery_date">
-        </label>
-        <label>সংশ্লিষ্ট অ্যাকাউন্ট (ঐচ্ছিক)
-          <select name="account_id">
-            <option value="">নির্বাচন করুন নাই</option>
-            <?php foreach ($accounts as $account): ?>
-              <option value="<?= (int) $account->id ?>"><?= Html::e($account->name) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </label>
+        <?php $lead = null; require __DIR__ . '/_form-fields.php'; ?>
       </div>
       <div class="drawer-footer">
         <button type="button" class="btn-secondary" id="wfCancelLeadDrawer">বাতিল</button>

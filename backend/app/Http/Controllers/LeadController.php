@@ -25,6 +25,7 @@ class LeadController
         $leads = $this->leads->forWorkspace((int) $workspace->id);
         $accounts = $this->accounts->forWorkspace((int) $workspace->id);
         $statusCounts = $this->leads->countByStatus((int) $workspace->id);
+        $members = $this->leads->workspaceMembers((int) $workspace->id);
         $auth = $this->auth;
         require __DIR__ . '/../../Views/leads/index.php';
     }
@@ -58,7 +59,8 @@ class LeadController
             $address,
             $productName,
             $orderDate,
-            $deliveryDate
+            $deliveryDate,
+            $this->readExtraFields((int) $workspace->id)
         );
         $this->redirect('/crm-saas/leads?msg=lead_created');
     }
@@ -127,6 +129,7 @@ class LeadController
         }
 
         $accounts = $this->accounts->forWorkspace((int) $workspace->id);
+        $members = $this->leads->workspaceMembers((int) $workspace->id);
         $auth = $this->auth;
         require __DIR__ . '/../../Views/leads/edit.php';
     }
@@ -168,9 +171,71 @@ class LeadController
             $address,
             $productName,
             $orderDate,
-            $deliveryDate
+            $deliveryDate,
+            $this->readExtraFields((int) $workspace->id)
         );
         $this->redirect('/crm-saas/leads/show?id=' . $leadId . '&msg=lead_updated');
+    }
+
+    /** @return array<string,mixed> the Phase 1 premium-form fields shared by create() and update() */
+    private function readExtraFields(int $workspaceId): array
+    {
+        $nextFollowUpAt = trim($_POST['next_follow_up_at'] ?? '') ?: null;
+        if ($nextFollowUpAt !== null) {
+            $nextFollowUpAt = str_replace('T', ' ', $nextFollowUpAt);
+            if (strlen($nextFollowUpAt) === 16) {
+                $nextFollowUpAt .= ':00';
+            }
+        }
+
+        $interestLevel = trim($_POST['interest_level'] ?? '') ?: null;
+        if ($interestLevel !== null && !array_key_exists($interestLevel, \CrmSaas\Leads\LeadFormOptions::interestLevels())) {
+            $interestLevel = null;
+        }
+
+        $priority = trim($_POST['priority'] ?? '') ?: 'medium';
+        if (!array_key_exists($priority, \CrmSaas\Leads\LeadFormOptions::priorities())) {
+            $priority = 'medium';
+        }
+
+        $paymentMethod = trim($_POST['payment_method'] ?? '') ?: null;
+        if ($paymentMethod !== null && !array_key_exists($paymentMethod, \CrmSaas\Leads\LeadFormOptions::paymentMethods())) {
+            $paymentMethod = null;
+        }
+
+        $paymentStatus = trim($_POST['payment_status'] ?? '') ?: 'unpaid';
+        if (!array_key_exists($paymentStatus, \CrmSaas\Leads\LeadFormOptions::paymentStatuses())) {
+            $paymentStatus = 'unpaid';
+        }
+
+        $assignedUserId = !empty($_POST['assigned_user_id']) ? (int) $_POST['assigned_user_id'] : null;
+        if ($assignedUserId !== null) {
+            $validIds = array_map(fn ($m) => (int) $m->id, $this->leads->workspaceMembers($workspaceId));
+            if (!in_array($assignedUserId, $validIds, true)) {
+                $assignedUserId = null;
+            }
+        }
+
+        $productPrice = trim($_POST['product_price'] ?? '');
+        $discount = trim($_POST['discount'] ?? '');
+        $paidAmount = trim($_POST['paid_amount'] ?? '');
+
+        return [
+            'next_follow_up_at' => $nextFollowUpAt,
+            'alt_phone' => trim($_POST['alt_phone'] ?? '') ?: null,
+            'company_name' => trim($_POST['company_name'] ?? '') ?: null,
+            'requirements' => trim($_POST['requirements'] ?? '') ?: null,
+            'interest_level' => $interestLevel,
+            'priority' => $priority,
+            'product_price' => $productPrice !== '' ? (float) $productPrice : null,
+            'discount' => $discount !== '' ? (float) $discount : 0,
+            'paid_amount' => $paidAmount !== '' ? (float) $paidAmount : 0,
+            'payment_method' => $paymentMethod,
+            'payment_status' => $paymentStatus,
+            'assigned_user_id' => $assignedUserId,
+            'notes' => trim($_POST['notes'] ?? '') ?: null,
+            'special_instructions' => trim($_POST['special_instructions'] ?? '') ?: null,
+        ];
     }
 
     public function convertToCustomer(): void
