@@ -15,6 +15,7 @@ $activeNav = $activeNav ?? '';
 
       <div class="sidebar-group">
         <div class="app-sidebar-section">ক্লাইন্ট অর্ডার</div>
+        <a href="/crm-saas/leads#add-lead-form">➕ Lead যোগ করুন</a>
         <a href="/crm-saas/leads" class="<?= $activeNav === 'leads' ? 'active' : '' ?>">🧾 অর্ডার / লিড</a>
         <a href="/crm-saas/jobs" class="<?= $activeNav === 'jobs' ? 'active' : '' ?>">💼 কাজের হিসাব</a>
       </div>

@@ -88,6 +88,7 @@ $router->get('/leads/show', [$leadController, 'show']);
 $router->post('/leads/activity', [$leadController, 'addActivity']);
 $router->get('/leads/edit', [$leadController, 'edit']);
 $router->post('/leads/update', [$leadController, 'update']);
+$router->post('/leads/convert', [$leadController, 'convertToCustomer']);
 $router->post('/leads/delete', [$leadController, 'delete']);
 
 $router->get('/accounts', [$accountController, 'index']);

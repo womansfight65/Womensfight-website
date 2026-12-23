@@ -73,6 +73,12 @@ class LeadRepository
         $stmt->execute([$name, $email, $phone, $address, $source, $productName, $orderDate, $deliveryDate, $accountId, $workspaceId, $leadId]);
     }
 
+    public function linkAccount(int $workspaceId, int $leadId, int $accountId): void
+    {
+        $stmt = $this->db->prepare('UPDATE crm_leads SET account_id = ? WHERE workspace_id = ? AND id = ?');
+        $stmt->execute([$accountId, $workspaceId, $leadId]);
+    }
+
     public function delete(int $workspaceId, int $leadId): void
     {
         $stmt = $this->db->prepare('DELETE FROM crm_leads WHERE workspace_id = ? AND id = ?');

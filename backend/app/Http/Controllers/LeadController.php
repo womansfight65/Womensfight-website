@@ -172,6 +172,40 @@ class LeadController
         $this->redirect('/crm-saas/leads/show?id=' . $leadId);
     }
 
+    public function convertToCustomer(): void
+    {
+        $workspace = $this->requireEntitledWorkspace();
+        $leadId = (int) ($_POST['id'] ?? 0);
+
+        if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
+            $this->redirect('/crm-saas/leads');
+        }
+
+        $lead = $this->leads->find((int) $workspace->id, $leadId);
+        if (!$lead) {
+            http_response_code(404);
+            echo 'Lead not found.';
+            return;
+        }
+
+        if (!$lead->account_id) {
+            $accountId = $this->accounts->create(
+                (int) $workspace->id,
+                $this->auth->currentUserId(),
+                $lead->name !== '' ? $lead->name : ('Lead #' . $lead->id),
+                null,
+                null,
+                $lead->phone
+            );
+            $this->leads->linkAccount((int) $workspace->id, $leadId, $accountId);
+            $this->leads->updateStatus((int) $workspace->id, $leadId, 'won');
+            $this->redirect('/crm-saas/accounts/show?id=' . $accountId);
+            return;
+        }
+
+        $this->redirect('/crm-saas/accounts/show?id=' . (int) $lead->account_id);
+    }
+
     public function delete(): void
     {
         $workspace = $this->requireEntitledWorkspace();
