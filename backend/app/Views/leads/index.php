@@ -3,7 +3,7 @@
 use CrmSaas\Leads\LeadSources;
 use SaasCore\Support\Html;
 
-$title = 'Leads';
+$title = 'ক্লাইন্ট অর্ডার';
 $activeNav = 'leads';
 require __DIR__ . '/../partials/layout-head.php';
 require __DIR__ . '/../partials/sidebar.php';
@@ -15,7 +15,7 @@ foreach ($accounts as $account) {
 $sourceLabels = LeadSources::labels();
 ?>
 <div class="app-main">
-  <h1>Leads</h1>
+  <h1>ক্লাইন্ট অর্ডার</h1>
 
   <form method="post" action="/crm-saas/leads/create" class="new-lead-form">
     <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">

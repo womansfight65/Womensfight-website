@@ -1,5 +1,5 @@
 <?php
-/** @var string $activeNav set by the calling view: overview|leads|accounts|reports */
+/** @var string $activeNav set by the calling view: overview|tasks|leads|jobs|accounts|reports */
 $activeNav = $activeNav ?? '';
 ?>
 <div class="app-shell">
@@ -7,10 +7,17 @@ $activeNav = $activeNav ?? '';
     <div class="app-sidebar-brand">WF-Lead CRM</div>
     <nav class="app-sidebar-nav">
       <a href="/crm-saas/overview" class="<?= $activeNav === 'overview' ? 'active' : '' ?>">Overview</a>
-      <a href="/crm-saas/leads" class="<?= $activeNav === 'leads' ? 'active' : '' ?>">Leads</a>
-      <a href="/crm-saas/accounts" class="<?= $activeNav === 'accounts' ? 'active' : '' ?>">Accounts</a>
-      <a href="/crm-saas/jobs" class="<?= $activeNav === 'jobs' ? 'active' : '' ?>">Jobs</a>
-      <a href="/crm-saas/reports" class="<?= $activeNav === 'reports' ? 'active' : '' ?>">Reports</a>
+
+      <div class="app-sidebar-section">প্রতিদিনের কাজ</div>
+      <a href="/crm-saas/tasks" class="<?= $activeNav === 'tasks' ? 'active' : '' ?>">কাজ ও মেসেজ</a>
+
+      <div class="app-sidebar-section">ক্লাইন্ট অর্ডার</div>
+      <a href="/crm-saas/leads" class="<?= $activeNav === 'leads' ? 'active' : '' ?>">অর্ডার / লিড</a>
+      <a href="/crm-saas/jobs" class="<?= $activeNav === 'jobs' ? 'active' : '' ?>">কাজের হিসাব</a>
+
+      <div class="app-sidebar-section">অ্যাকাউন্ট</div>
+      <a href="/crm-saas/accounts" class="<?= $activeNav === 'accounts' ? 'active' : '' ?>">অ্যাকাউন্ট</a>
+      <a href="/crm-saas/reports" class="<?= $activeNav === 'reports' ? 'active' : '' ?>">রিপোর্ট</a>
     </nav>
     <div class="app-sidebar-footer">
       <button type="button" class="theme-toggle" id="wfThemeToggle">

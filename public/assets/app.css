@@ -80,6 +80,16 @@ body {
 .app-sidebar-nav a:hover { background: var(--crm-bg); }
 .app-sidebar-nav a.active { background: var(--crm-primary); color: #fff; }
 
+.app-sidebar-section {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--crm-muted);
+  padding: 14px 12px 4px;
+}
+
+.app-sidebar-section:first-child { padding-top: 4px; }
+
 .app-sidebar-footer {
   padding: 12px;
   border-top: 1px solid var(--crm-border);
@@ -451,6 +461,8 @@ a.btn-link { color: var(--crm-primary); text-decoration: none; font-size: 13px; 
   }
 
   .app-sidebar-nav a { white-space: nowrap; }
+
+  .app-sidebar-section { display: none; }
 
   .app-sidebar-footer {
     flex: 0 0 auto;

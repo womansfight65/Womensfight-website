@@ -20,10 +20,12 @@ use CrmSaas\Http\Controllers\LeadController;
 use CrmSaas\Http\Controllers\OnboardingController;
 use CrmSaas\Http\Controllers\OverviewController;
 use CrmSaas\Http\Controllers\ReportController;
+use CrmSaas\Http\Controllers\TaskController;
 use CrmSaas\Http\Router;
 use CrmSaas\Http\WorkspaceContext;
 use CrmSaas\Jobs\JobRepository;
 use CrmSaas\Leads\LeadRepository;
+use CrmSaas\Tasks\TaskRepository;
 
 $auth = $deps['auth'];
 $workspaces = $deps['workspaces'];
@@ -31,6 +33,7 @@ $entitlements = $deps['entitlements'];
 $leadRepository = new LeadRepository($deps['db']);
 $accountRepository = new AccountRepository($deps['db']);
 $jobRepository = new JobRepository($deps['db']);
+$taskRepository = new TaskRepository($deps['db']);
 $workspaceContext = new WorkspaceContext($auth, $workspaces);
 
 $authController = new AuthController($auth);
@@ -40,6 +43,7 @@ $leadController = new LeadController($auth, $workspaceContext, $entitlements, $l
 $accountController = new AccountController($auth, $workspaceContext, $entitlements, $accountRepository, $leadRepository, $jobRepository);
 $reportController = new ReportController($workspaceContext, $entitlements, $leadRepository);
 $jobController = new JobController($auth, $workspaceContext, $entitlements, $jobRepository, $leadRepository, $accountRepository);
+$taskController = new TaskController($auth, $workspaceContext, $entitlements, $taskRepository, $leadRepository);
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/crm-saas/', PHP_URL_PATH);
 $path = rtrim((string) $path, '/');
@@ -100,5 +104,10 @@ $router->post('/jobs/create', [$jobController, 'create']);
 $router->get('/jobs/edit', [$jobController, 'edit']);
 $router->post('/jobs/update', [$jobController, 'update']);
 $router->post('/jobs/delete', [$jobController, 'delete']);
+
+$router->get('/tasks', [$taskController, 'index']);
+$router->post('/tasks/create', [$taskController, 'create']);
+$router->post('/tasks/complete', [$taskController, 'complete']);
+$router->post('/tasks/delete', [$taskController, 'delete']);
 
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);
