@@ -120,11 +120,13 @@ $pendingOrders = $statusCounts['new'] ?? 0;
                 <div class="row-menu-list">
                   <a href="/crm-saas/leads/show?id=<?= (int) $lead->id ?>">বিস্তারিত দেখো</a>
                   <a href="/crm-saas/leads/edit?id=<?= (int) $lead->id ?>">এডিট করো</a>
-                  <form method="post" action="/crm-saas/leads/delete" onsubmit="return confirm('এই লিডটি ডিলিট করবে?');">
-                    <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">
-                    <input type="hidden" name="id" value="<?= (int) $lead->id ?>">
-                    <button type="submit" class="danger">ডিলিট করো</button>
-                  </form>
+                  <?php if (\CrmSaas\Team\Roles::can($currentRole, 'delete_records')): ?>
+                    <form method="post" action="/crm-saas/leads/delete" onsubmit="return confirm('এই লিডটি ডিলিট করবে?');">
+                      <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">
+                      <input type="hidden" name="id" value="<?= (int) $lead->id ?>">
+                      <button type="submit" class="danger">ডিলিট করো</button>
+                    </form>
+                  <?php endif; ?>
                 </div>
               </div>
             </td>

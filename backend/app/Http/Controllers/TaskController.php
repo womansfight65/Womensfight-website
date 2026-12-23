@@ -28,6 +28,7 @@ class TaskController
         $leads = $this->leads->forWorkspace($workspaceId);
         $members = $this->tasks->workspaceMembers($workspaceId);
         $auth = $this->auth;
+        $currentRole = $this->workspaceContext->currentRole($workspace);
 
         require __DIR__ . '/../../Views/tasks/index.php';
     }
@@ -137,6 +138,11 @@ class TaskController
 
         if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
             $this->redirect('/crm-saas/tasks');
+        }
+
+        if (!\CrmSaas\Team\Roles::can($this->workspaceContext->currentRole($workspace), 'delete_records')) {
+            http_response_code(403);
+            exit('এই টাস্ক ডিলিট করার অনুমতি আপনার নেই।');
         }
 
         $this->tasks->delete((int) $workspace->id, $taskId);

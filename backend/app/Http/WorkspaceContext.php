@@ -35,4 +35,11 @@ class WorkspaceContext
         header('Location: /crm-saas/onboarding');
         exit;
     }
+
+    /** The current user's normalized role (owner/admin/manager/employee) in the given workspace. */
+    public function currentRole(object $workspace): string
+    {
+        $role = $this->workspaces->roleFor((int) $workspace->id, $this->auth->currentUserId());
+        return \CrmSaas\Team\Roles::normalize($role);
+    }
 }

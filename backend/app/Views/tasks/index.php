@@ -241,11 +241,13 @@ function wfTaskCustomerPhone(object $task): string
                         </form>
                       <?php endif; ?>
                     <?php endforeach; ?>
-                    <form method="post" action="/crm-saas/tasks/delete" onsubmit="return confirm('এই কাজটি ডিলিট করবে?');">
-                      <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">
-                      <input type="hidden" name="id" value="<?= (int) $task->id ?>">
-                      <button type="submit" class="danger">ডিলিট করো</button>
-                    </form>
+                    <?php if (\CrmSaas\Team\Roles::can($currentRole, 'delete_records')): ?>
+                      <form method="post" action="/crm-saas/tasks/delete" onsubmit="return confirm('এই কাজটি ডিলিট করবে?');">
+                        <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">
+                        <input type="hidden" name="id" value="<?= (int) $task->id ?>">
+                        <button type="submit" class="danger">ডিলিট করো</button>
+                      </form>
+                    <?php endif; ?>
                   </div>
                 </div>
               </div>
@@ -306,11 +308,13 @@ function wfTaskCustomerPhone(object $task): string
             <td><?= Html::e($task->due_date ?? '') ?></td>
             <td><?= Html::e($task->assigned_name ?? '') ?></td>
             <td>
-              <form method="post" action="/crm-saas/tasks/delete" onsubmit="return confirm('এই কাজটি ডিলিট করবে?');">
-                <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">
-                <input type="hidden" name="id" value="<?= (int) $task->id ?>">
-                <button type="submit" class="btn-secondary">ডিলিট</button>
-              </form>
+              <?php if (\CrmSaas\Team\Roles::can($currentRole, 'delete_records')): ?>
+                <form method="post" action="/crm-saas/tasks/delete" onsubmit="return confirm('এই কাজটি ডিলিট করবে?');">
+                  <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">
+                  <input type="hidden" name="id" value="<?= (int) $task->id ?>">
+                  <button type="submit" class="btn-secondary">ডিলিট</button>
+                </form>
+              <?php endif; ?>
             </td>
           </tr>
         <?php endforeach; ?>

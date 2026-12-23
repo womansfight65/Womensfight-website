@@ -1,6 +1,10 @@
 <?php
-/** @var string $activeNav set by the calling view: overview|tasks|leads|jobs|accounts|reports */
+/** @var string $activeNav set by the calling view: overview|tasks|leads|jobs|accounts|reports|team */
 $activeNav = $activeNav ?? '';
+/** @var string $currentRole normalized owner/admin/manager/employee role, set by the controller */
+$currentRole = \CrmSaas\Team\Roles::normalize($currentRole ?? null);
+$canViewFinancials = \CrmSaas\Team\Roles::can($currentRole, 'view_financials');
+$canManageTeam = \CrmSaas\Team\Roles::can($currentRole, 'manage_team');
 
 /** Minimal inline line-icon set (Lucide-style), stroke="currentColor" so it inherits nav link color. */
 function wfIcon(string $name): string
@@ -33,6 +37,7 @@ function wfIcon(string $name): string
         'list' => '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
         'layout-grid' => '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
         'x' => '<path d="m6 6 12 12M18 6 6 18"/>',
+        'shield' => '<path d="M12 3 4.5 5.5V11c0 5 3.2 8.5 7.5 10 4.3-1.5 7.5-5 7.5-10V5.5Z"/><path d="m8.8 12 2.3 2.3 4.1-4.6"/>',
     ];
     $inner = $paths[$name] ?? '';
     return '<svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' . $inner . '</svg>';
@@ -57,13 +62,22 @@ function wfIcon(string $name): string
         <a href="/crm-saas/leads#add-lead-form" data-label="Lead যোগ করুন"><?= wfIcon('plus') ?><span class="nav-label">Lead যোগ করুন</span></a>
         <a href="/crm-saas/leads" class="<?= $activeNav === 'leads' ? 'active' : '' ?>" data-label="অর্ডার / লিড"><?= wfIcon('file-text') ?><span class="nav-label">অর্ডার / লিড</span></a>
         <a href="/crm-saas/accounts" class="<?= $activeNav === 'accounts' ? 'active' : '' ?>" data-label="কাস্টমার তালিকা"><?= wfIcon('users') ?><span class="nav-label">কাস্টমার তালিকা</span></a>
-        <a href="/crm-saas/jobs" class="<?= $activeNav === 'jobs' ? 'active' : '' ?>" data-label="কাজের হিসাব"><?= wfIcon('briefcase') ?><span class="nav-label">কাজের হিসাব</span></a>
+        <?php if ($canViewFinancials): ?>
+          <a href="/crm-saas/jobs" class="<?= $activeNav === 'jobs' ? 'active' : '' ?>" data-label="কাজের হিসাব"><?= wfIcon('briefcase') ?><span class="nav-label">কাজের হিসাব</span></a>
+        <?php endif; ?>
       </div>
 
       <div class="sidebar-group">
         <div class="app-sidebar-section">রিপোর্ট</div>
         <a href="/crm-saas/reports" class="<?= $activeNav === 'reports' ? 'active' : '' ?>" data-label="রিপোর্ট"><?= wfIcon('bar-chart') ?><span class="nav-label">রিপোর্ট</span></a>
       </div>
+
+      <?php if ($canManageTeam): ?>
+        <div class="sidebar-group">
+          <div class="app-sidebar-section">সেটিংস</div>
+          <a href="/crm-saas/team" class="<?= $activeNav === 'team' ? 'active' : '' ?>" data-label="টিম"><?= wfIcon('shield') ?><span class="nav-label">টিম</span></a>
+        </div>
+      <?php endif; ?>
     </nav>
     <div class="app-sidebar-footer">
       <button type="button" class="theme-toggle" id="wfThemeToggle" data-label="ডার্ক মোড">

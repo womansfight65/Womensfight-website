@@ -34,6 +34,7 @@ class ReportController
         $leadsInPeriod = $this->leads->forWorkspaceBetween((int) $workspace->id, $fromSql, $toSql);
         $bySource = $this->leads->countBySourceBetween((int) $workspace->id, $fromSql, $toSql);
         $byStatus = $this->leads->countByStatus((int) $workspace->id);
+        $currentRole = $this->workspaceContext->currentRole($workspace);
 
         require __DIR__ . '/../../Views/reports/index.php';
     }

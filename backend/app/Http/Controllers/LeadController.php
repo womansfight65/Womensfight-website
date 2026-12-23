@@ -27,6 +27,7 @@ class LeadController
         $statusCounts = $this->leads->countByStatus((int) $workspace->id);
         $members = $this->leads->workspaceMembers((int) $workspace->id);
         $auth = $this->auth;
+        $currentRole = $this->workspaceContext->currentRole($workspace);
         require __DIR__ . '/../../Views/leads/index.php';
     }
 
@@ -79,6 +80,7 @@ class LeadController
 
         $activities = $this->leads->activitiesFor((int) $workspace->id, $leadId);
         $auth = $this->auth;
+        $currentRole = $this->workspaceContext->currentRole($workspace);
         require __DIR__ . '/../../Views/leads/show.php';
     }
 
@@ -131,6 +133,7 @@ class LeadController
         $accounts = $this->accounts->forWorkspace((int) $workspace->id);
         $members = $this->leads->workspaceMembers((int) $workspace->id);
         $auth = $this->auth;
+        $currentRole = $this->workspaceContext->currentRole($workspace);
         require __DIR__ . '/../../Views/leads/edit.php';
     }
 
@@ -279,6 +282,11 @@ class LeadController
 
         if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
             $this->redirect('/crm-saas/leads');
+        }
+
+        if (!\CrmSaas\Team\Roles::can($this->workspaceContext->currentRole($workspace), 'delete_records')) {
+            http_response_code(403);
+            exit('এই লিড ডিলিট করার অনুমতি আপনার নেই।');
         }
 
         $this->leads->delete((int) $workspace->id, $leadId);

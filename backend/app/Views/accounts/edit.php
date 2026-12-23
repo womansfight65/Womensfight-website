@@ -21,10 +21,12 @@ require __DIR__ . '/../partials/sidebar.php';
     <button type="submit">সংরক্ষণ করো</button>
   </form>
 
-  <form method="post" action="/crm-saas/accounts/delete" onsubmit="return confirm('এই কাস্টমারটি মুছে ফেলতে চাও? এটা আর ফিরিয়ে আনা যাবে না।');" style="margin-top: 16px;">
-    <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">
-    <input type="hidden" name="id" value="<?= (int) $account->id ?>">
-    <button type="submit" class="btn-danger">কাস্টমার ডিলিট করো</button>
-  </form>
+  <?php if (\CrmSaas\Team\Roles::can($currentRole, 'delete_records')): ?>
+    <form method="post" action="/crm-saas/accounts/delete" onsubmit="return confirm('এই কাস্টমারটি মুছে ফেলতে চাও? এটা আর ফিরিয়ে আনা যাবে না।');" style="margin-top: 16px;">
+      <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">
+      <input type="hidden" name="id" value="<?= (int) $account->id ?>">
+      <button type="submit" class="btn-danger">কাস্টমার ডিলিট করো</button>
+    </form>
+  <?php endif; ?>
 </div>
 <?php require __DIR__ . '/../partials/layout-foot.php'; ?>

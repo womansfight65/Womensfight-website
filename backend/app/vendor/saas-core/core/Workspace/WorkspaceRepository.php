@@ -30,6 +30,62 @@ class WorkspaceRepository {
 		return (bool) $stmt->fetchColumn();
 	}
 
+	public function roleFor( int $workspaceId, int $userId ): ?string {
+		$stmt = $this->db->prepare( 'SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ?' );
+		$stmt->execute( array( $workspaceId, $userId ) );
+		$role = $stmt->fetchColumn();
+		return false !== $role ? (string) $role : null;
+	}
+
+	/** @return object[] each with id, name, email, role, created_at */
+	public function members( int $workspaceId ): array {
+		$stmt = $this->db->prepare(
+			"SELECT u.id, u.name, u.email, m.role, m.created_at
+			 FROM workspace_members m
+			 INNER JOIN users u ON u.id = m.user_id
+			 WHERE m.workspace_id = ?
+			 ORDER BY FIELD(m.role, 'owner', 'admin', 'manager', 'employee'), u.name ASC"
+		);
+		$stmt->execute( array( $workspaceId ) );
+		return $stmt->fetchAll();
+	}
+
+	public function countByRole( int $workspaceId, string $role ): int {
+		$stmt = $this->db->prepare( 'SELECT COUNT(*) FROM workspace_members WHERE workspace_id = ? AND role = ?' );
+		$stmt->execute( array( $workspaceId, $role ) );
+		return (int) $stmt->fetchColumn();
+	}
+
+	/** @return array{ok:bool,error?:string} adds an existing registered user to the workspace by email */
+	public function addMemberByEmail( int $workspaceId, string $email, string $role ): array {
+		$stmt = $this->db->prepare( 'SELECT id FROM users WHERE email = ?' );
+		$stmt->execute( array( $email ) );
+		$userId = $stmt->fetchColumn();
+		if ( false === $userId ) {
+			return array( 'ok' => false, 'error' => 'no_such_user' );
+		}
+		$userId = (int) $userId;
+
+		if ( $this->isMember( $workspaceId, $userId ) ) {
+			return array( 'ok' => false, 'error' => 'already_member' );
+		}
+
+		$this->db->prepare( 'INSERT INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, ?, NOW())' )
+			->execute( array( $workspaceId, $userId, $role ) );
+
+		return array( 'ok' => true );
+	}
+
+	public function updateRole( int $workspaceId, int $userId, string $role ): void {
+		$this->db->prepare( 'UPDATE workspace_members SET role = ? WHERE workspace_id = ? AND user_id = ?' )
+			->execute( array( $role, $workspaceId, $userId ) );
+	}
+
+	public function removeMember( int $workspaceId, int $userId ): void {
+		$this->db->prepare( 'DELETE FROM workspace_members WHERE workspace_id = ? AND user_id = ?' )
+			->execute( array( $workspaceId, $userId ) );
+	}
+
 	public function create( string $name, int $ownerUserId ): int {
 		$slug = $this->slugify( $name ) . '-' . $ownerUserId . '-' . bin2hex( random_bytes( 2 ) );
 

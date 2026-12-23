@@ -24,6 +24,7 @@ class JobController
     public function index(): void
     {
         $workspace = $this->requireEntitledWorkspace();
+        $currentRole = $this->requireFinancialAccess($workspace);
 
         $period = $_GET['period'] ?? 'all';
         [$from, $to] = $this->periodRange($period);
@@ -40,6 +41,7 @@ class JobController
     public function create(): void
     {
         $workspace = $this->requireEntitledWorkspace();
+        $this->requireFinancialAccess($workspace);
 
         if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
             $this->redirect('/crm-saas/jobs');
@@ -69,6 +71,7 @@ class JobController
     public function edit(): void
     {
         $workspace = $this->requireEntitledWorkspace();
+        $currentRole = $this->requireFinancialAccess($workspace);
         $jobId = (int) ($_GET['id'] ?? 0);
 
         $job = $this->jobs->find((int) $workspace->id, $jobId);
@@ -88,6 +91,7 @@ class JobController
     public function update(): void
     {
         $workspace = $this->requireEntitledWorkspace();
+        $this->requireFinancialAccess($workspace);
         $jobId = (int) ($_POST['id'] ?? 0);
 
         if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
@@ -125,10 +129,16 @@ class JobController
     public function delete(): void
     {
         $workspace = $this->requireEntitledWorkspace();
+        $role = $this->requireFinancialAccess($workspace);
         $jobId = (int) ($_POST['id'] ?? 0);
 
         if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
             $this->redirect('/crm-saas/jobs');
+        }
+
+        if (!\CrmSaas\Team\Roles::can($role, 'delete_records')) {
+            http_response_code(403);
+            exit('এই হিসাব ডিলিট করার অনুমতি আপনার নেই।');
         }
 
         $this->jobs->delete((int) $workspace->id, $jobId);
@@ -158,6 +168,17 @@ class JobController
         }
 
         return $workspace;
+    }
+
+    /** কাজের হিসাব (Jobs) is financial data — only owner/admin/manager may see or touch it. */
+    private function requireFinancialAccess(object $workspace): string
+    {
+        $role = $this->workspaceContext->currentRole($workspace);
+        if (!\CrmSaas\Team\Roles::can($role, 'view_financials')) {
+            http_response_code(403);
+            exit('আর্থিক হিসাব দেখার অনুমতি আপনার নেই।');
+        }
+        return $role;
     }
 
     private function redirect(string $path): void

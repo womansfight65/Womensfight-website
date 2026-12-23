@@ -60,6 +60,7 @@ class OverviewController
 
         $overdueLeads = $this->leads->overdueFollowUps($workspaceId, 5);
         $recentActivities = $this->leads->recentActivities($workspaceId, 8);
+        $currentRole = $this->workspaceContext->currentRole($workspace);
 
         require __DIR__ . '/../../Views/overview.php';
     }
