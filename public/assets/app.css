@@ -72,23 +72,38 @@ body {
 .app-sidebar-nav a {
   color: var(--crm-text);
   text-decoration: none;
-  padding: 10px 12px;
+  padding: 9px 12px;
   border-radius: 6px;
   font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .app-sidebar-nav a:hover { background: var(--crm-bg); }
 .app-sidebar-nav a.active { background: var(--crm-primary); color: #fff; }
 
-.app-sidebar-section {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--crm-muted);
-  padding: 14px 12px 4px;
+.sidebar-group {
+  background: var(--crm-bg);
+  border: 1px solid var(--crm-border);
+  border-radius: 10px;
+  padding: 4px;
+  margin: 6px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
 }
 
-.app-sidebar-section:first-child { padding-top: 4px; }
+.sidebar-group .active { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+
+.app-sidebar-section {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--crm-primary);
+  padding: 8px 10px 4px;
+}
 
 .app-sidebar-footer {
   padding: 12px;
@@ -463,6 +478,10 @@ a.btn-link { color: var(--crm-primary); text-decoration: none; font-size: 13px; 
   .app-sidebar-nav a { white-space: nowrap; }
 
   .app-sidebar-section { display: none; }
+
+  .sidebar-group {
+    display: contents;
+  }
 
   .app-sidebar-footer {
     flex: 0 0 auto;
