@@ -21,8 +21,8 @@ $activeNav = $activeNav ?? '';
       </div>
 
       <div class="sidebar-group">
-        <div class="app-sidebar-section">অ্যাকাউন্ট</div>
-        <a href="/crm-saas/accounts" class="<?= $activeNav === 'accounts' ? 'active' : '' ?>">🏢 অ্যাকাউন্ট</a>
+        <div class="app-sidebar-section">কাস্টমার</div>
+        <a href="/crm-saas/accounts" class="<?= $activeNav === 'accounts' ? 'active' : '' ?>">👤 কাস্টমার তালিকা</a>
         <a href="/crm-saas/reports" class="<?= $activeNav === 'reports' ? 'active' : '' ?>">📊 রিপোর্ট</a>
       </div>
     </nav>

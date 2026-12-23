@@ -24,7 +24,7 @@ body { transition: background 0.15s ease, color 0.15s ease; }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--crm-text);
   background: var(--crm-bg);
 }

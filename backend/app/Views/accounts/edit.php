@@ -2,14 +2,14 @@
 
 use SaasCore\Support\Html;
 
-$title = 'অ্যাকাউন্ট এডিট করো';
+$title = 'কাস্টমার এডিট করো';
 $activeNav = 'accounts';
 require __DIR__ . '/../partials/layout-head.php';
 require __DIR__ . '/../partials/sidebar.php';
 ?>
 <div class="app-main">
-  <p><a href="/crm-saas/accounts/show?id=<?= (int) $account->id ?>">&larr; অ্যাকাউন্টে ফিরে যাও</a></p>
-  <h1>অ্যাকাউন্ট এডিট করো</h1>
+  <p><a href="/crm-saas/accounts/show?id=<?= (int) $account->id ?>">&larr; কাস্টমারে ফিরে যাও</a></p>
+  <h1>কাস্টমার এডিট করো</h1>
 
   <form method="post" action="/crm-saas/accounts/update">
     <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">
@@ -21,10 +21,10 @@ require __DIR__ . '/../partials/sidebar.php';
     <button type="submit">সংরক্ষণ করো</button>
   </form>
 
-  <form method="post" action="/crm-saas/accounts/delete" onsubmit="return confirm('এই অ্যাকাউন্টটি মুছে ফেলতে চাও? এটা আর ফিরিয়ে আনা যাবে না।');" style="margin-top: 16px;">
+  <form method="post" action="/crm-saas/accounts/delete" onsubmit="return confirm('এই কাস্টমারটি মুছে ফেলতে চাও? এটা আর ফিরিয়ে আনা যাবে না।');" style="margin-top: 16px;">
     <input type="hidden" name="csrf_token" value="<?= Html::e($auth->csrfToken()) ?>">
     <input type="hidden" name="id" value="<?= (int) $account->id ?>">
-    <button type="submit" class="btn-danger">অ্যাকাউন্ট ডিলিট করো</button>
+    <button type="submit" class="btn-danger">কাস্টমার ডিলিট করো</button>
   </form>
 </div>
 <?php require __DIR__ . '/../partials/layout-foot.php'; ?>

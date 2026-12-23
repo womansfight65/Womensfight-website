@@ -71,9 +71,9 @@ function wfRelativeTime(string $datetime): string
       <div class="stat-sub">প্রতি কাজে গড় আদায়</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">🧑‍💼 নতুন ক্লায়েন্ট</div>
+      <div class="stat-label">🧑‍💼 নতুন কাস্টমার</div>
       <div class="stat-value"><?= (int) $newAccounts ?></div>
-      <div class="stat-sub">নতুন অ্যাকাউন্ট যোগ হয়েছে</div>
+      <div class="stat-sub">নতুন কাস্টমার যোগ হয়েছে</div>
     </div>
     <div class="stat-card">
       <div class="stat-label">⏰ ফলোআপ বাকি</div>
@@ -290,7 +290,7 @@ function wfRelativeTime(string $datetime): string
 
   Chart.defaults.color = textColor;
   Chart.defaults.borderColor = gridColor;
-  Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+  Chart.defaults.font.family = '"Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif';
 
   var revenueEl = document.getElementById('revenueChart');
   if (revenueEl) {

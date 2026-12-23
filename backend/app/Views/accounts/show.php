@@ -22,7 +22,7 @@ foreach ($jobs as $job) {
 }
 ?>
 <div class="app-main">
-  <p><a href="/crm-saas/accounts">&larr; Back to accounts</a></p>
+  <p><a href="/crm-saas/accounts">&larr; কাস্টমার তালিকায় ফিরে যাও</a></p>
   <h1><?= Html::e($account->name) ?></h1>
   <p>
     <?= Html::e($account->industry ?? '') ?>
@@ -48,10 +48,10 @@ foreach ($jobs as $job) {
     </div>
   </div>
 
-  <h2>Leads</h2>
+  <h2>লিড</h2>
   <table class="lead-table">
     <thead>
-      <tr><th>Name</th><th>Email</th><th>Phone</th><th>Source</th><th>Status</th></tr>
+      <tr><th>নাম</th><th>ইমেইল</th><th>মোবাইল</th><th>উৎস</th><th>Status</th></tr>
     </thead>
     <tbody>
       <?php foreach ($leads as $lead): ?>
@@ -64,7 +64,7 @@ foreach ($jobs as $job) {
         </tr>
       <?php endforeach; ?>
       <?php if (!$leads): ?>
-        <tr><td colspan="5">এই অ্যাকাউন্টে কোনো লিড নেই।</td></tr>
+        <tr><td colspan="5">এই কাস্টমারের ক্ষেত্রে কোনো লিড নেই।</td></tr>
       <?php endif; ?>
     </tbody>
   </table>
@@ -86,7 +86,7 @@ foreach ($jobs as $job) {
         </tr>
       <?php endforeach; ?>
       <?php if (!$jobs): ?>
-        <tr><td colspan="6">এই অ্যাকাউন্টে কোনো কাজ নেই।</td></tr>
+        <tr><td colspan="6">এই কাস্টমারের ক্ষেত্রে কোনো কাজ নেই।</td></tr>
       <?php endif; ?>
     </tbody>
   </table>
