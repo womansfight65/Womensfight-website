@@ -217,4 +217,37 @@ class LeadRepository
         $stmt->execute([$workspaceId]);
         return (int) $stmt->fetchColumn();
     }
+
+    /** Most-overdue-first leads whose follow-up date has passed. @return object[] */
+    public function overdueFollowUps(int $workspaceId, int $limit = 5): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT * FROM crm_leads
+             WHERE workspace_id = ? AND status NOT IN ('won', 'lost')
+               AND next_follow_up_at IS NOT NULL AND next_follow_up_at < CURDATE()
+             ORDER BY next_follow_up_at ASC
+             LIMIT ?"
+        );
+        $stmt->bindValue(1, $workspaceId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    /** Most recent activity notes across every lead in the workspace, newest first. @return object[] with ->lead_name */
+    public function recentActivities(int $workspaceId, int $limit = 8): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT a.*, l.name AS lead_name
+             FROM crm_activities a
+             JOIN crm_leads l ON l.id = a.lead_id
+             WHERE a.workspace_id = ?
+             ORDER BY a.created_at DESC
+             LIMIT ?'
+        );
+        $stmt->bindValue(1, $workspaceId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }

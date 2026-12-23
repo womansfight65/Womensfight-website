@@ -48,6 +48,21 @@ class AccountRepository
         return (int) $stmt->fetchColumn();
     }
 
+    /** Accounts created in [$from, $to) (or all time if both are null). */
+    public function countCreatedBetween(int $workspaceId, ?string $from, ?string $to): int
+    {
+        $sql = 'SELECT COUNT(*) FROM crm_accounts WHERE workspace_id = ?';
+        $params = [$workspaceId];
+        if ($from !== null && $to !== null) {
+            $sql .= ' AND created_at >= ? AND created_at < ?';
+            $params[] = $from;
+            $params[] = $to;
+        }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
+    }
+
     public function update(
         int $workspaceId,
         int $accountId,

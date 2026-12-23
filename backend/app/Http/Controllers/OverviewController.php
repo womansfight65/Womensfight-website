@@ -37,6 +37,7 @@ class OverviewController
 
         $totalLeads = $this->leads->countForWorkspace($workspaceId);
         $totalAccounts = $this->accounts->countForWorkspace($workspaceId);
+        $newAccounts = $this->accounts->countCreatedBetween($workspaceId, $from, $to);
 
         $monthStart = (new \DateTimeImmutable('tomorrow'))->modify('-30 days')->format('Y-m-d 00:00:00');
         $now = (new \DateTimeImmutable('tomorrow'))->format('Y-m-d 00:00:00');
@@ -50,8 +51,57 @@ class OverviewController
         unset($sourceCounts[LeadSources::REFERRAL], $sourceLabels[LeadSources::REFERRAL]);
 
         $jobSummary = $this->jobs->summaryBetween($workspaceId, $from, $to);
+        $averageOrderValue = $jobSummary->jobCount > 0 ? $jobSummary->totalCollected / $jobSummary->jobCount : 0.0;
+
+        $leadStatusCounts = $this->leads->countByStatus($workspaceId);
+        $newStatusCount = $leadStatusCounts['new'] ?? 0;
+
+        [$revenueLabels, $revenueSeries, $ordersSeries] = $this->revenueChartData($workspaceId, $period, $from, $to);
+
+        $overdueLeads = $this->leads->overdueFollowUps($workspaceId, 5);
+        $recentActivities = $this->leads->recentActivities($workspaceId, 8);
 
         require __DIR__ . '/../../Views/overview.php';
+    }
+
+    /** @return array{0: string[], 1: float[], 2: int[]} labels, daily/monthly collected amounts, daily/monthly job counts */
+    private function revenueChartData(int $workspaceId, string $period, ?string $from, ?string $to): array
+    {
+        if ($period === 'year' || $period === 'all') {
+            $rangeTo = $to !== null ? new \DateTimeImmutable($to) : new \DateTimeImmutable('tomorrow');
+            $rangeFrom = $from !== null ? new \DateTimeImmutable($from) : $rangeTo->modify('-11 months');
+            $buckets = $this->jobs->monthlyBetween($workspaceId, $from, $to);
+
+            $labels = [];
+            $collected = [];
+            $counts = [];
+            $cursor = $rangeFrom->modify('first day of this month');
+            while ($cursor < $rangeTo) {
+                $key = $cursor->format('Y-m');
+                $labels[] = $cursor->format('M Y');
+                $collected[] = $buckets[$key]['collected'] ?? 0.0;
+                $counts[] = $buckets[$key]['count'] ?? 0;
+                $cursor = $cursor->modify('+1 month');
+            }
+            return [$labels, $collected, $counts];
+        }
+
+        $rangeTo = new \DateTimeImmutable($to);
+        $rangeFrom = new \DateTimeImmutable($from);
+        $buckets = $this->jobs->dailyBetween($workspaceId, $from, $to);
+
+        $labels = [];
+        $collected = [];
+        $counts = [];
+        $cursor = $rangeFrom;
+        while ($cursor < $rangeTo) {
+            $key = $cursor->format('Y-m-d');
+            $labels[] = $cursor->format('j M');
+            $collected[] = $buckets[$key]['collected'] ?? 0.0;
+            $counts[] = $buckets[$key]['count'] ?? 0;
+            $cursor = $cursor->modify('+1 day');
+        }
+        return [$labels, $collected, $counts];
     }
 
     /** @return array{0: ?string, 1: ?string} */

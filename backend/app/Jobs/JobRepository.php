@@ -123,4 +123,42 @@ class JobRepository
             'totalDue' => (float) $row->total_due,
         ];
     }
+
+    /** @return array<string,array{collected:float,count:int}> 'Y-m-d' => totals, for jobs created in [$from, $to) */
+    public function dailyBetween(int $workspaceId, string $from, string $to): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT DATE(created_at) AS day, COALESCE(SUM(amount_collected), 0) AS collected, COUNT(*) AS cnt
+             FROM crm_jobs WHERE workspace_id = ? AND created_at >= ? AND created_at < ?
+             GROUP BY DATE(created_at)'
+        );
+        $stmt->execute([$workspaceId, $from, $to]);
+        $out = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $out[$row->day] = ['collected' => (float) $row->collected, 'count' => (int) $row->cnt];
+        }
+        return $out;
+    }
+
+    /** @return array<string,array{collected:float,count:int}> 'Y-m' => totals, for jobs created in [$from, $to) (or all time if both are null) */
+    public function monthlyBetween(int $workspaceId, ?string $from, ?string $to): array
+    {
+        $sql = "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COALESCE(SUM(amount_collected), 0) AS collected, COUNT(*) AS cnt
+                FROM crm_jobs WHERE workspace_id = ?";
+        $params = [$workspaceId];
+        if ($from !== null && $to !== null) {
+            $sql .= ' AND created_at >= ? AND created_at < ?';
+            $params[] = $from;
+            $params[] = $to;
+        }
+        $sql .= " GROUP BY DATE_FORMAT(created_at, '%Y-%m')";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        $out = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $out[$row->month] = ['collected' => (float) $row->collected, 'count' => (int) $row->cnt];
+        }
+        return $out;
+    }
 }
