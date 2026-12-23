@@ -14,15 +14,15 @@ $activeNav = $activeNav ?? '';
       </div>
 
       <div class="sidebar-group">
-        <div class="app-sidebar-section">ক্লাইন্ট অর্ডার</div>
+        <div class="app-sidebar-section">লিড/কাষ্টমার</div>
         <a href="/crm-saas/leads#add-lead-form">➕ Lead যোগ করুন</a>
         <a href="/crm-saas/leads" class="<?= $activeNav === 'leads' ? 'active' : '' ?>">🧾 অর্ডার / লিড</a>
+        <a href="/crm-saas/accounts" class="<?= $activeNav === 'accounts' ? 'active' : '' ?>">👤 কাস্টমার তালিকা</a>
         <a href="/crm-saas/jobs" class="<?= $activeNav === 'jobs' ? 'active' : '' ?>">💼 কাজের হিসাব</a>
       </div>
 
       <div class="sidebar-group">
-        <div class="app-sidebar-section">কাস্টমার</div>
-        <a href="/crm-saas/accounts" class="<?= $activeNav === 'accounts' ? 'active' : '' ?>">👤 কাস্টমার তালিকা</a>
+        <div class="app-sidebar-section">রিপোর্ট</div>
         <a href="/crm-saas/reports" class="<?= $activeNav === 'reports' ? 'active' : '' ?>">📊 রিপোর্ট</a>
       </div>
     </nav>
