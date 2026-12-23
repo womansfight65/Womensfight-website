@@ -24,6 +24,7 @@ class LeadController
         $workspace = $this->requireEntitledWorkspace();
         $leads = $this->leads->forWorkspace((int) $workspace->id);
         $accounts = $this->accounts->forWorkspace((int) $workspace->id);
+        $statusCounts = $this->leads->countByStatus((int) $workspace->id);
         $auth = $this->auth;
         require __DIR__ . '/../../Views/leads/index.php';
     }
@@ -59,7 +60,7 @@ class LeadController
             $orderDate,
             $deliveryDate
         );
-        $this->redirect('/crm-saas/leads');
+        $this->redirect('/crm-saas/leads?msg=lead_created');
     }
 
     public function show(): void
@@ -110,7 +111,7 @@ class LeadController
             $this->leads->updateStatus((int) $workspace->id, $leadId, $status);
         }
 
-        $this->redirect('/crm-saas/leads/show?id=' . $leadId);
+        $this->redirect('/crm-saas/leads/show?id=' . $leadId . '&msg=lead_updated');
     }
 
     public function edit(): void
@@ -169,7 +170,7 @@ class LeadController
             $orderDate,
             $deliveryDate
         );
-        $this->redirect('/crm-saas/leads/show?id=' . $leadId);
+        $this->redirect('/crm-saas/leads/show?id=' . $leadId . '&msg=lead_updated');
     }
 
     public function convertToCustomer(): void
@@ -199,7 +200,7 @@ class LeadController
             );
             $this->leads->linkAccount((int) $workspace->id, $leadId, $accountId);
             $this->leads->updateStatus((int) $workspace->id, $leadId, 'won');
-            $this->redirect('/crm-saas/accounts/show?id=' . $accountId);
+            $this->redirect('/crm-saas/accounts/show?id=' . $accountId . '&msg=lead_converted');
             return;
         }
 
@@ -216,7 +217,7 @@ class LeadController
         }
 
         $this->leads->delete((int) $workspace->id, $leadId);
-        $this->redirect('/crm-saas/leads');
+        $this->redirect('/crm-saas/leads?msg=lead_deleted');
     }
 
     private function requireEntitledWorkspace(): object
