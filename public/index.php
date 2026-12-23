@@ -4,8 +4,9 @@
  * .htaccess rewrites every request under /crm-saas/ that isn't a real
  * file or /crm-saas/assets/... to this script.
  *
- * Backend code (app/, database/) is manually uploaded, outside git deploy,
- * to public_html/wf-lead-crm-backend/ — a sibling of public_html/crm-saas/,
+ * Backend code (backend/app/, backend/database/ in this repo) deploys via a
+ * second Hostinger "Deploy from GitHub" connection (source: backend/) to
+ * public_html/wf-lead-crm-backend/ — a sibling of public_html/crm-saas/,
  * protected by its own .htaccess (Require all denied).
  */
 
