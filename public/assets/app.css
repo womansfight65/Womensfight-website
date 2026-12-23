@@ -255,6 +255,125 @@ a.btn-link { color: var(--crm-primary); text-decoration: none; font-size: 13px; 
 
 .theme-toggle:hover { background: var(--crm-bg); }
 
+/* Tasks (Kanban board) */
+
+.kanban-board {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.kanban-col {
+  background: var(--crm-card-bg);
+  border: 1px solid var(--crm-border);
+  border-radius: 12px;
+  padding: 14px;
+  flex: 0 0 270px;
+  width: 270px;
+}
+
+.kanban-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.kanban-col-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.kanban-count { font-size: 12px; color: var(--crm-muted); font-weight: 400; }
+
+.kanban-add-btn {
+  background: transparent;
+  border: 1px dashed var(--crm-border);
+  color: var(--crm-muted);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.kanban-quick-add {
+  display: none;
+  background: var(--crm-bg);
+  border: 1px solid var(--crm-border);
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.kanban-quick-add.open { display: block; }
+
+.kanban-quick-add input, .kanban-quick-add select {
+  width: 100%;
+  margin-bottom: 6px;
+  font-size: 12px;
+  padding: 6px 8px;
+}
+
+.kanban-quick-add button { width: 100%; font-size: 12px; padding: 6px; }
+
+.kanban-card {
+  background: var(--crm-bg);
+  border: 1px solid var(--crm-border);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.kanban-card.is-done { opacity: 0.6; }
+.kanban-card.is-done .kanban-card-title { text-decoration: line-through; }
+
+.kanban-card-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+
+.kanban-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+
+.kanban-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--crm-card-bg);
+  border: 1px solid var(--crm-border);
+  color: var(--crm-muted);
+  white-space: nowrap;
+}
+
+.kanban-tag.due-late { background: rgba(180, 35, 24, 0.15); border-color: #b42318; color: #b42318; }
+.kanban-tag.due-today { background: rgba(184, 134, 11, 0.15); border-color: #b8860b; color: #b8860b; }
+
+.kanban-card p { margin: 4px 0; }
+
+.kanban-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.kanban-move-btns { display: flex; gap: 4px; }
+
+.kanban-move-btns form, .kanban-card-actions form { display: inline-flex; }
+
+.kanban-move-btns button {
+  background: var(--crm-card-bg);
+  border: 1px solid var(--crm-border);
+  color: var(--crm-text);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.kanban-move-btns button:disabled { opacity: 0.3; cursor: default; }
+
+.kanban-delete-btn {
+  background: transparent;
+  border: none;
+  color: var(--crm-muted);
+  font-size: 13px;
+  padding: 2px 6px;
+}
+
 /* Dashboard (Overview page) */
 
 .dash-header {

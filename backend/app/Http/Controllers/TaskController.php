@@ -24,8 +24,7 @@ class TaskController
         $workspace = $this->requireEntitledWorkspace();
         $workspaceId = (int) $workspace->id;
 
-        $pendingTasks = $this->tasks->pendingForWorkspace($workspaceId);
-        $completedTasks = $this->tasks->completedForWorkspace($workspaceId, 15);
+        $tasksByStatus = $this->tasks->forWorkspaceGrouped($workspaceId);
         $leads = $this->leads->forWorkspace($workspaceId);
         $auth = $this->auth;
 
@@ -44,24 +43,32 @@ class TaskController
         $channel = trim($_POST['channel'] ?? '') ?: 'other';
         $dueDate = trim($_POST['due_date'] ?? '') ?: null;
         $leadId = !empty($_POST['lead_id']) ? (int) $_POST['lead_id'] : null;
+        $status = trim($_POST['status'] ?? '');
+        if (!array_key_exists($status, TaskRepository::STATUSES)) {
+            $status = 'awaiting';
+        }
 
         if ($title !== '') {
-            $this->tasks->create((int) $workspace->id, $this->auth->currentUserId(), $title, $channel, $dueDate, $leadId);
+            $this->tasks->create((int) $workspace->id, $this->auth->currentUserId(), $title, $channel, $dueDate, $leadId, $status);
         }
 
         $this->redirect('/crm-saas/tasks');
     }
 
-    public function complete(): void
+    public function move(): void
     {
         $workspace = $this->requireEntitledWorkspace();
         $taskId = (int) ($_POST['id'] ?? 0);
+        $status = trim($_POST['status'] ?? '');
 
         if (!$this->auth->checkCsrf($_POST['csrf_token'] ?? '')) {
             $this->redirect('/crm-saas/tasks');
         }
 
-        $this->tasks->markDone((int) $workspace->id, $taskId);
+        if (array_key_exists($status, TaskRepository::STATUSES)) {
+            $this->tasks->updateStatus((int) $workspace->id, $taskId, $status);
+        }
+
         $this->redirect('/crm-saas/tasks');
     }
 

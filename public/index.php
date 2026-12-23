@@ -107,7 +107,7 @@ $router->post('/jobs/delete', [$jobController, 'delete']);
 
 $router->get('/tasks', [$taskController, 'index']);
 $router->post('/tasks/create', [$taskController, 'create']);
-$router->post('/tasks/complete', [$taskController, 'complete']);
+$router->post('/tasks/move', [$taskController, 'move']);
 $router->post('/tasks/delete', [$taskController, 'delete']);
 
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);

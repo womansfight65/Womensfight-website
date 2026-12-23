@@ -14,39 +14,36 @@ class TaskRepository
         'other' => 'অন্যান্য',
     ];
 
+    public const STATUSES = [
+        'awaiting' => 'অপেক্ষমান',
+        'in_progress' => 'চলছে',
+        'delivered' => 'ডেলিভার হয়েছে',
+        'in_revision' => 'সংশোধন চলছে',
+        'completed' => 'সম্পন্ন',
+    ];
+
     public function __construct(private PDO $db)
     {
     }
 
-    /** Pending tasks, soonest due first (no due date last), with the linked lead's name/phone joined in. @return object[] */
-    public function pendingForWorkspace(int $workspaceId): array
+    /** @return array<string,object[]> status => tasks (due date asc, no-date last), with linked lead's name/phone joined in */
+    public function forWorkspaceGrouped(int $workspaceId): array
     {
         $stmt = $this->db->prepare(
             "SELECT t.*, l.name AS lead_name, l.phone AS lead_phone
              FROM crm_tasks t
              LEFT JOIN crm_leads l ON l.id = t.lead_id
-             WHERE t.workspace_id = ? AND t.status = 'pending'
+             WHERE t.workspace_id = ?
              ORDER BY (t.due_date IS NULL), t.due_date ASC, t.created_at ASC"
         );
         $stmt->execute([$workspaceId]);
-        return $stmt->fetchAll();
-    }
 
-    /** Most recently completed tasks first. @return object[] */
-    public function completedForWorkspace(int $workspaceId, int $limit = 20): array
-    {
-        $stmt = $this->db->prepare(
-            "SELECT t.*, l.name AS lead_name, l.phone AS lead_phone
-             FROM crm_tasks t
-             LEFT JOIN crm_leads l ON l.id = t.lead_id
-             WHERE t.workspace_id = ? AND t.status = 'done'
-             ORDER BY t.completed_at DESC
-             LIMIT ?"
-        );
-        $stmt->bindValue(1, $workspaceId, PDO::PARAM_INT);
-        $stmt->bindValue(2, $limit, PDO::PARAM_INT);
-        $stmt->execute();
-        return $stmt->fetchAll();
+        $grouped = array_fill_keys(array_keys(self::STATUSES), []);
+        foreach ($stmt->fetchAll() as $task) {
+            $status = array_key_exists($task->status, $grouped) ? $task->status : 'awaiting';
+            $grouped[$status][] = $task;
+        }
+        return $grouped;
     }
 
     public function find(int $workspaceId, int $taskId): ?object
@@ -63,22 +60,24 @@ class TaskRepository
         string $title,
         string $channel,
         ?string $dueDate,
-        ?int $leadId
+        ?int $leadId,
+        string $status = 'awaiting'
     ): int {
         $stmt = $this->db->prepare(
-            'INSERT INTO crm_tasks (workspace_id, lead_id, title, channel, due_date, created_by_user_id)
-             VALUES (?, ?, ?, ?, ?, ?)'
+            'INSERT INTO crm_tasks (workspace_id, lead_id, title, channel, due_date, status, created_by_user_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
-        $stmt->execute([$workspaceId, $leadId, $title, $channel, $dueDate, $createdByUserId]);
+        $stmt->execute([$workspaceId, $leadId, $title, $channel, $dueDate, $status, $createdByUserId]);
         return (int) $this->db->lastInsertId();
     }
 
-    public function markDone(int $workspaceId, int $taskId): void
+    public function updateStatus(int $workspaceId, int $taskId, string $status): void
     {
+        $completedAt = $status === 'completed' ? date('Y-m-d H:i:s') : null;
         $stmt = $this->db->prepare(
-            "UPDATE crm_tasks SET status = 'done', completed_at = NOW() WHERE workspace_id = ? AND id = ?"
+            'UPDATE crm_tasks SET status = ?, completed_at = ? WHERE workspace_id = ? AND id = ?'
         );
-        $stmt->execute([$workspaceId, $taskId]);
+        $stmt->execute([$status, $completedAt, $workspaceId, $taskId]);
     }
 
     public function delete(int $workspaceId, int $taskId): void
